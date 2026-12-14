@@ -1,0 +1,15 @@
+[Unit]
+Description=TEGOH Learning Lab (lab.tegoh.id)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/tegoh-learning-lab
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /var/www/tegoh-learning-lab/server/index.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

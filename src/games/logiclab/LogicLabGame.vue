@@ -1,0 +1,649 @@
+<script setup>
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { api } from '@/api';
+import LogicGateLab from '@/games/logiclab/LogicGateLab.vue';
+import LogicGateMissions from '@/games/logiclab/LogicGateMissions.vue';
+import ModuleQuizRunner from '@/games/logiclab/ModuleQuizRunner.vue';
+import LogicMascot from '@/games/logiclab/LogicMascot.vue';
+import ConceptMaterialPanel from '@/components/ConceptMaterialPanel.vue';
+import ReflectionPanel from '@/components/ReflectionPanel.vue';
+import SurveyPanel from '@/components/SurveyPanel.vue';
+import RppModal from '@/components/RppModal.vue';
+import TeacherAnalyticsPanel from '@/components/TeacherAnalyticsPanel.vue';
+import { useGameAudio } from '@/composables/useGameAudio';
+
+const props = defineProps({
+    game: { type: Object, required: true },
+    initialProgress: { type: Object, required: true },
+    questionsByType: { type: Object, default: () => ({}) },
+    initialAttempts: { type: Array, default: () => [] },
+    initialReflections: { type: Array, default: () => [] },
+    initialSurvey: { type: Object, default: null },
+    session: { type: Object, required: true },
+});
+
+const emit = defineEmits(['back-hub']);
+
+// 'map' | 'materi' | 'lab' | 'missions' | 'quiz' | 'refleksi' | 'survei' | 'analytics'
+const activeScreen = ref('map');
+const missionInitialLevel = ref(0);
+const showRppModal = ref(false);
+const showRankModal = ref(false);
+const showGuideModal = ref(false);
+
+const {
+    soundEnabled,
+    toggleSound,
+    setBgmTrack,
+    playSfx,
+    unlockAudio,
+    attachAutoUnlock,
+} = useGameAudio();
+
+let detachUnlock = null;
+onMounted(() => {
+    detachUnlock = attachAutoUnlock();
+    unlockAudio();
+});
+onUnmounted(() => {
+    if (detachUnlock) detachUnlock();
+});
+
+watch(activeScreen, (screen) => {
+    setBgmTrack(screen === 'quiz' ? 'boss' : 'adventure');
+});
+
+const localProgress = ref({
+    state: {
+        explored_gates: [...(props.initialProgress?.state?.explored_gates || ['AND'])],
+        completed_missions: [...(props.initialProgress?.state?.completed_missions || [])],
+    },
+    best_score: props.initialProgress?.best_score ?? null,
+    is_passed: Boolean(props.initialProgress?.is_passed),
+});
+
+const localAttempts = ref([...(props.initialAttempts || [])]);
+const localReflections = ref([...(props.initialReflections || [])]);
+const localSurvey = ref(props.initialSurvey);
+
+const exploredGates = computed(() => localProgress.value.state?.explored_gates || ['AND']);
+const completedMissions = computed(() => localProgress.value.state?.completed_missions || []);
+const isTutor = computed(() => ['TUTOR', 'ADMIN'].includes(props.session?.role));
+
+const totalXp = computed(() => {
+    const labXp = exploredGates.value.length * 20;
+    const missionXp = completedMissions.value.length * 100;
+    const quizXp = Math.round(Number(localProgress.value.best_score || 0) * 2);
+    return labXp + missionXp + quizXp;
+});
+
+const XP_LEVELS = [
+    { level: 1, minXp: 0, title: 'Teknisi Pemula', perk: 'Akses Lab & Misi Dasar' },
+    { level: 2, minXp: 100, title: 'Perakit Sirkuit', perk: 'Lencana Perakit Sirkuit' },
+    { level: 3, minXp: 250, title: 'Ahli Logika', perk: 'Siap Menantang Boss Sirkuit' },
+    { level: 4, minXp: 450, title: 'Master Digital', perk: 'Membuka Mahkota Emas Kibo' },
+    { level: 5, minXp: 650, title: 'Legenda LogicLab', perk: 'Gelar Tertinggi Bengkel Sirkuit' },
+];
+
+const rankInfo = computed(() => {
+    const xp = totalXp.value;
+    let current = XP_LEVELS[0];
+    let next = XP_LEVELS[1];
+    for (let i = 0; i < XP_LEVELS.length; i++) {
+        if (xp >= XP_LEVELS[i].minXp) {
+            current = XP_LEVELS[i];
+            next = XP_LEVELS[i + 1] || null;
+        }
+    }
+    const pct = next
+        ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100))
+        : 100;
+    return { current, next, pct };
+});
+
+const totalStars = computed(() => {
+    const missionStars = completedMissions.value.length * 3;
+    const bossStars = localProgress.value.is_passed ? 3 : (localProgress.value.best_score >= 50 ? 1 : 0);
+    return missionStars + bossStars;
+});
+
+const nextMissionIndex = computed(() => {
+    for (let i = 0; i < 4; i++) {
+        if (!completedMissions.value.includes(i)) return i;
+    }
+    return 0;
+});
+
+const kiboGreeting = computed(() => {
+    if (localProgress.value.is_passed) {
+        return 'Hebat! Semua sirkuit menyala & Prof. Konslet sudah kalah!';
+    }
+    if (completedMissions.value.length === 4) {
+        return 'Semua misi beres! Saatnya Langkah 3: lawan Prof. Konslet!';
+    }
+    if (exploredGates.value.length < 2) {
+        return 'Hai! Mulai dari baca materi IPO atau coba Lab dulu!';
+    }
+    return `Mantap! Lanjut Stage ${nextMissionIndex.value + 1}!`;
+});
+
+const primaryCta = computed(() => {
+    if (exploredGates.value.length < 2) {
+        return { label: 'COBA LAB GERBANG ▶', action: () => openScreen('lab') };
+    }
+    if (completedMissions.value.length < 4) {
+        return {
+            label: `MAIN STAGE ${nextMissionIndex.value + 1} ▶`,
+            action: () => openScreen('missions', nextMissionIndex.value),
+        };
+    }
+    return {
+        label: localProgress.value.is_passed ? 'ULANGI BOSS BATTLE ▶' : 'LAWAN BOSS SEKARANG ▶',
+        action: () => openScreen('quiz'),
+    };
+});
+
+const stageCards = computed(() => [
+    { id: 0, code: 'STAGE 1', title: 'Brankas Emas', tag: 'AND', icon: 'vault' },
+    { id: 1, code: 'STAGE 2', title: 'Lampu Taman', tag: 'NOT', icon: 'lamp' },
+    { id: 2, code: 'STAGE 3', title: 'Menara Alarm', tag: 'OR + AND', icon: 'alarm' },
+    { id: 3, code: 'STAGE 4', title: 'Lampu Tangga', tag: 'XOR', icon: 'stair' },
+].map((card) => ({
+    ...card,
+    done: completedMissions.value.includes(card.id),
+    isNext: nextMissionIndex.value === card.id && !completedMissions.value.includes(card.id),
+})));
+
+const handleGateExplored = async (gate) => {
+    const nextGates = exploredGates.value.includes(gate)
+        ? exploredGates.value
+        : [...exploredGates.value, gate];
+    localProgress.value.state.explored_gates = nextGates;
+    try {
+        const res = await api.saveProgress(props.game.slug, { explored_gates: nextGates });
+        if (res.progress) localProgress.value = res.progress;
+    } catch (_) {}
+};
+
+const handleMissionCompleted = async (levelIdx) => {
+    const nextMissions = completedMissions.value.includes(levelIdx)
+        ? completedMissions.value
+        : [...completedMissions.value, levelIdx];
+    localProgress.value.state.completed_missions = nextMissions;
+    try {
+        const res = await api.saveProgress(props.game.slug, { completed_missions: nextMissions });
+        if (res.progress) localProgress.value = res.progress;
+    } catch (_) {}
+};
+
+const handleQuizSubmitted = (payload) => {
+    if (payload?.attempt) {
+        localAttempts.value = [payload.attempt, ...localAttempts.value].slice(0, 10);
+    }
+    if (payload?.progress) {
+        localProgress.value = payload.progress;
+    }
+};
+
+const openScreen = (screen, missionIdx = null) => {
+    unlockAudio();
+    playSfx('click');
+    if (missionIdx !== null) {
+        missionInitialLevel.value = missionIdx;
+    }
+    activeScreen.value = screen;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+</script>
+
+<template>
+    <div class="relative min-h-dvh bg-gradient-to-b from-[#DFF2FF] via-[#F2FAFF] to-[#E9F9F0] text-slate-800 flex flex-col overflow-x-clip">
+        <!-- Soft Cartoon Sky Clouds Backdrop -->
+        <div class="pointer-events-none fixed inset-x-0 top-14 z-0 overflow-hidden opacity-75 no-print" aria-hidden="true">
+            <svg class="w-full h-36" viewBox="0 0 1200 140" preserveAspectRatio="none" fill="none">
+                <g class="cloud-slow">
+                    <ellipse cx="140" cy="48" rx="52" ry="22" fill="#ffffff" />
+                    <ellipse cx="170" cy="40" rx="36" ry="22" fill="#ffffff" />
+                    <ellipse cx="115" cy="50" rx="30" ry="18" fill="#ffffff" />
+                </g>
+                <g class="cloud-med">
+                    <ellipse cx="640" cy="34" rx="56" ry="20" fill="#ffffff" />
+                    <ellipse cx="672" cy="28" rx="38" ry="20" fill="#ffffff" />
+                </g>
+                <g class="cloud-slow">
+                    <ellipse cx="1040" cy="54" rx="48" ry="20" fill="#ffffff" />
+                    <ellipse cx="1065" cy="44" rx="32" ry="18" fill="#ffffff" />
+                </g>
+            </svg>
+        </div>
+
+        <!-- TOP GAME HUD -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-xs no-print">
+            <div class="max-w-5xl mx-auto px-2.5 sm:px-5 h-14 flex items-center justify-between gap-1.5 sm:gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button
+                        v-if="activeScreen === 'map'"
+                        type="button"
+                        @click="playSfx('click'); emit('back-hub')"
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 border-b-4 text-slate-700 text-xs font-extrabold transition cursor-pointer"
+                    >
+                        <span>&larr; Hub</span>
+                    </button>
+                    <button
+                        v-else
+                        type="button"
+                        @click="openScreen('map')"
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 text-sky-800 text-xs font-extrabold transition cursor-pointer"
+                    >
+                        <span>&larr; Peta</span>
+                    </button>
+
+                    <div class="hidden md:flex items-center gap-1.5 shrink-0">
+                        <span class="w-7 h-7 rounded-xl bg-sky-500 text-white flex items-center justify-center font-black text-xs border-b-2 border-sky-700">
+                            L
+                        </span>
+                        <span class="text-base font-gamedisplay font-bold tracking-wide text-sky-900">
+                            LOGICLAB
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <span class="px-2 sm:px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black whitespace-nowrap">
+                        ★ {{ totalStars }}/15
+                    </span>
+                    <button
+                        type="button"
+                        @click="playSfx('click'); showRankModal = true"
+                        class="px-2 sm:px-2.5 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 border-b-4 text-indigo-800 text-[11px] sm:text-xs font-black cursor-pointer whitespace-nowrap"
+                    >
+                        Lv.{{ rankInfo.current.level }}<span class="hidden sm:inline"> • {{ totalXp }} XP</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="toggleSound"
+                        :class="[
+                            'px-2 sm:px-2.5 py-1.5 rounded-xl border-2 border-b-4 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer',
+                            soundEnabled ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : 'bg-slate-100 border-slate-300 text-slate-500'
+                        ]"
+                    >
+                        <span>{{ soundEnabled ? 'Suara ON' : 'OFF' }}</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="playSfx('click'); showGuideModal = true"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 text-sky-900 text-[11px] font-black cursor-pointer"
+                    >
+                        ?
+                    </button>
+                    <button
+                        type="button"
+                        @click="playSfx('click'); showRppModal = true"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 text-slate-700 text-[11px] font-extrabold cursor-pointer"
+                    >
+                        RPP
+                    </button>
+                    <button
+                        v-if="isTutor"
+                        type="button"
+                        @click="openScreen('analytics')"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 border-b-4 text-slate-900 text-[11px] font-black cursor-pointer"
+                    >
+                        Analitik
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- QUICK LEARNING FLOW NAV BAR -->
+        <div class="relative z-10 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3 no-print">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <button
+                    v-for="tab in [
+                        { key: 'map', label: 'Peta' },
+                        { key: 'materi', label: '1. Materi IPO' },
+                        { key: 'lab', label: '2. Lab Gerbang' },
+                        { key: 'missions', label: '3. Misi Sirkuit' },
+                        { key: 'quiz', label: '4. Evaluasi Kuis' },
+                        { key: 'refleksi', label: '5. Refleksi' },
+                        { key: 'survei', label: '6. Survei Uji Coba' },
+                        ...(isTutor ? [{ key: 'analytics', label: 'Analitik Guru' }] : []),
+                    ]"
+                    :key="tab.key"
+                    type="button"
+                    @click="openScreen(tab.key)"
+                    :class="[
+                        'px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border-2 transition cursor-pointer',
+                        activeScreen === tab.key
+                            ? 'bg-[#355982] text-white border-[#1d324b]'
+                            : 'bg-white/90 text-slate-600 border-sky-200 hover:border-sky-400'
+                    ]"
+                >
+                    {{ tab.label }}
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN STAGE -->
+        <div class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 space-y-5">
+            <Transition name="game-screen" mode="out-in">
+                <!-- SCREEN 1: PETA PETUALANGAN -->
+                <div v-if="activeScreen === 'map'" key="map" class="space-y-5">
+                    <div class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6">
+                        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                            <div class="shrink-0 bg-sky-50 rounded-3xl border-2 border-sky-200 p-3">
+                                <LogicMascot
+                                    variant="kibo"
+                                    :mood="completedMissions.length === 4 ? 'happy' : 'idle'"
+                                    :crowned="totalXp >= 450"
+                                    size-class="w-24 h-24 sm:w-28 sm:h-28"
+                                />
+                            </div>
+
+                            <div class="flex-1 text-center sm:text-left space-y-3">
+                                <h1 class="font-gamedisplay text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+                                    {{ kiboGreeting }}
+                                </h1>
+                                <p class="text-xs sm:text-sm font-bold text-slate-500 max-w-lg mx-auto sm:mx-0">
+                                    Pelajari alur Input-Process-Output, coba 5 gerbang di Lab, selesaikan 4 misi alat, lawan Prof. Konslet, lalu isi refleksi.
+                                </p>
+                                <div class="pt-1 flex flex-wrap justify-center sm:justify-start gap-2.5">
+                                    <button
+                                        type="button"
+                                        @click="openScreen('materi')"
+                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 text-sky-900 text-sm font-bold cursor-pointer"
+                                    >
+                                        Baca Materi IPO
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="primaryCta.action"
+                                        class="font-gamedisplay px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 text-white text-sm font-bold cursor-pointer shadow-sm"
+                                    >
+                                        {{ primaryCta.label }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="openScreen('lab')"
+                        class="w-full text-left rounded-3xl bg-amber-50 hover:bg-amber-100/70 border-2 border-amber-300 border-b-4 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                        <div class="space-y-1">
+                            <div class="text-xs font-extrabold text-amber-700">
+                                Lab Uji Coba • {{ exploredGates.length }}/5 Gerbang Dicoba
+                            </div>
+                            <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-900">
+                                Lab Uji Coba (AND, OR, NOT, NAND, XOR)
+                            </h2>
+                            <p class="text-xs font-semibold text-slate-600">
+                                Latihan bebas: klik saklar 0/1 dan amati tabel kebenaran sebelum masuk misi.
+                            </p>
+                        </div>
+                        <span class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center">
+                            Buka Lab ▶
+                        </span>
+                    </button>
+
+                    <div class="rounded-3xl bg-white/90 border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <div class="text-xs font-extrabold text-sky-700">
+                                    Misi Rangkaian • {{ completedMissions.length }}/4 Selesai
+                                </div>
+                                <h2 class="font-gamedisplay text-base sm:text-lg font-bold text-slate-800">
+                                    Misi Rangkaian (Stage 1 - 4)
+                                </h2>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">
+                                Ketuk stage untuk mulai
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            <button
+                                v-for="st in stageCards"
+                                :key="st.id"
+                                type="button"
+                                @click="openScreen('missions', st.id)"
+                                :class="[
+                                    'relative text-left rounded-2xl border-2 border-b-4 p-3.5 sm:p-4 transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between gap-3 min-h-[145px]',
+                                    st.done
+                                        ? 'bg-emerald-50 border-emerald-400'
+                                        : st.isNext
+                                            ? 'bg-amber-50 border-amber-400 ring-4 ring-amber-300/40'
+                                            : 'bg-white border-sky-200 hover:border-sky-400'
+                                ]"
+                            >
+                                <span v-if="st.isNext" class="absolute -top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400 border-2 border-amber-600 text-slate-900 text-[10px] font-black animate-bounce">
+                                    MAIN!
+                                </span>
+                                <div class="flex items-center justify-between gap-1">
+                                    <span :class="['px-2 py-0.5 rounded-lg text-[10px] font-black', st.done ? 'bg-emerald-500 text-white' : 'bg-sky-100 text-sky-800']">
+                                        {{ st.code }}
+                                    </span>
+                                    <span :class="['text-xs font-black tracking-widest', st.done ? 'text-amber-500' : 'text-slate-300']">★★★</span>
+                                </div>
+                                <div>
+                                    <div class="font-gamedisplay text-sm sm:text-base font-bold text-slate-900">{{ st.title }}</div>
+                                    <div class="text-[11px] font-bold text-slate-500">Chip: {{ st.tag }}</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="openScreen('quiz')"
+                        class="w-full text-left rounded-3xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 border-2 border-rose-700 border-b-4 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
+                    >
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0 p-1">
+                                <LogicMascot variant="boss" mood="idle" size-class="w-14 h-14" />
+                            </div>
+                            <div class="text-white">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white text-rose-600 text-[10px] font-black uppercase">
+                                        UJIAN AKHIR (BOSS BATTLE)
+                                    </span>
+                                    <span v-if="localProgress.best_score !== null" class="px-2.5 py-0.5 rounded-full bg-black/20 text-amber-100 text-[11px] font-black">
+                                        Skor Terbaik: {{ localProgress.best_score }}
+                                    </span>
+                                </div>
+                                <h3 class="font-gamedisplay text-base sm:text-lg font-bold mt-1">
+                                    Tantang Prof. Konslet di Kastil Boss!
+                                </h3>
+                                <p class="text-xs text-rose-50 font-semibold">
+                                    Diagnostik, Formatif, & Sumatif (Target Skor {{ game.passing_score }}+).
+                                </p>
+                            </div>
+                        </div>
+                        <span class="px-5 py-3 rounded-2xl bg-white text-rose-600 border-b-4 border-rose-200 text-xs sm:text-sm font-black shrink-0 text-center">
+                            {{ localProgress.is_passed ? 'Tantang Lagi ▶' : 'Lawan Boss ▶' }}
+                        </span>
+                    </button>
+
+                    <!-- Refleksi & Survei Quick Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button
+                            type="button"
+                            @click="openScreen('refleksi')"
+                            class="text-left rounded-3xl bg-white border-2 border-indigo-200 p-4 hover:border-indigo-400 transition cursor-pointer"
+                        >
+                            <div class="text-[11px] font-black uppercase text-indigo-700">
+                                Langkah 5 • {{ localReflections.length }} Catatan
+                            </div>
+                            <div class="font-gamedisplay text-base font-bold text-slate-900 mt-0.5">
+                                Isi Refleksi Belajar Siswa
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Catat pemahaman konsep, kesulitan, dan manfaat gerbang logika.
+                            </p>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="openScreen('survei')"
+                            class="text-left rounded-3xl bg-white border-2 border-emerald-200 p-4 hover:border-emerald-400 transition cursor-pointer"
+                        >
+                            <div class="text-[11px] font-black uppercase text-emerald-700">
+                                Langkah 6 • {{ localSurvey ? `Sudah Diisi (${localSurvey.avg_score}/5)` : 'Belum Diisi' }}
+                            </div>
+                            <div class="font-gamedisplay text-base font-bold text-slate-900 mt-0.5">
+                                Kuesioner Uji Coba Media (TP)
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Penilaian kelayakan media oleh siswa/responden uji coba.
+                            </p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SCREEN 2: MATERI KONSEPTUAL IPO -->
+                <div v-else-if="activeScreen === 'materi'" key="materi">
+                    <ConceptMaterialPanel
+                        :materials="game.materials_content"
+                        :capaian-pembelajaran="game.capaian_pembelajaran"
+                        @go-lab="openScreen('lab')"
+                        @go-missions="openScreen('missions', nextMissionIndex)"
+                    />
+                </div>
+
+                <!-- SCREEN 3: LAB -->
+                <div v-else-if="activeScreen === 'lab'" key="lab">
+                    <LogicGateLab
+                        :explored-gates="exploredGates"
+                        @gate-explored="handleGateExplored"
+                        @play-tone="playSfx"
+                        @start-missions="openScreen('missions', nextMissionIndex)"
+                    />
+                </div>
+
+                <!-- SCREEN 4: MISI -->
+                <div v-else-if="activeScreen === 'missions'" key="missions">
+                    <LogicGateMissions
+                        :initial-level="missionInitialLevel"
+                        :completed-missions="completedMissions"
+                        @mission-completed="handleMissionCompleted"
+                        @play-tone="playSfx"
+                        @go-quiz="openScreen('quiz')"
+                    />
+                </div>
+
+                <!-- SCREEN 5: KUIS -->
+                <div v-else-if="activeScreen === 'quiz'" key="quiz">
+                    <ModuleQuizRunner
+                        :module-slug="game.slug"
+                        :passing-score="game.passing_score"
+                        :questions-by-type="questionsByType"
+                        :attempts="localAttempts"
+                        @submitted="handleQuizSubmitted"
+                        @play-tone="playSfx"
+                        @go-lab="openScreen('map')"
+                    />
+                </div>
+
+                <!-- SCREEN 6: REFLEKSI -->
+                <div v-else-if="activeScreen === 'refleksi'" key="refleksi">
+                    <ReflectionPanel
+                        :game-slug="game.slug"
+                        :reflections="localReflections"
+                        @saved="(r) => localReflections = [r, ...localReflections]"
+                        @go-survey="openScreen('survei')"
+                    />
+                </div>
+
+                <!-- SCREEN 7: SURVEI -->
+                <div v-else-if="activeScreen === 'survei'" key="survei">
+                    <SurveyPanel
+                        :game-slug="game.slug"
+                        :existing-survey="localSurvey"
+                        @saved="(s) => localSurvey = s"
+                    />
+                </div>
+
+                <!-- SCREEN 8: ANALITIK GURU -->
+                <div v-else-if="activeScreen === 'analytics'" key="analytics">
+                    <TeacherAnalyticsPanel :game-slug="game.slug" />
+                </div>
+            </Transition>
+        </div>
+
+        <!-- MODAL PANDUAN -->
+        <div
+            v-if="showGuideModal"
+            class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            @click.self="showGuideModal = false"
+        >
+            <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border-2 border-sky-200">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-black uppercase">Panduan Belajar</span>
+                        <h2 class="font-gamedisplay text-lg font-bold text-slate-900 mt-1">Alur Belajar di LogicLab</h2>
+                    </div>
+                    <button type="button" @click="showGuideModal = false" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Tutup</button>
+                </div>
+                <div class="space-y-2.5 text-xs text-slate-700 font-semibold">
+                    <p>1. <strong>Materi IPO:</strong> Pahami alur Input-Process-Output (Von Neumann) dan fungsi 5 gerbang logika.</p>
+                    <p>2. <strong>Lab Gerbang:</strong> Eksplorasi saklar biner 0/1 dan amati tabel kebenaran secara langsung.</p>
+                    <p>3. <strong>Misi Sirkuit:</strong> Pasang chip gerbang yang tepat pada 4 studi kasus kendali digital.</p>
+                    <p>4. <strong>Evaluasi Kuis:</strong> Kerjakan Diagnostik, Formatif, dan Boss Battle Sumatif (target {{ game.passing_score }}+).</p>
+                    <p>5. <strong>Refleksi & Survei:</strong> Catat pemahaman/kendala dan isi penilaian media.</p>
+                    <p v-if="game.game_config?.scope_note" class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <strong>Batasan Simulator:</strong> {{ game.game_config.scope_note }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL PANGKAT -->
+        <div
+            v-if="showRankModal"
+            class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+            @click.self="showRankModal = false"
+        >
+            <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border-2 border-indigo-200">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">
+                            Level {{ rankInfo.current.level }} • {{ totalXp }} XP
+                        </span>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">{{ rankInfo.current.title }}</h2>
+                    </div>
+                    <button type="button" @click="showRankModal = false" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Tutup</button>
+                </div>
+                <div class="w-full h-3.5 rounded-full bg-indigo-100 overflow-hidden p-0.5">
+                    <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400" :style="{ width: `${rankInfo.pct}%` }"></div>
+                </div>
+                <div class="space-y-2">
+                    <div
+                        v-for="lv in XP_LEVELS"
+                        :key="lv.level"
+                        :class="['rounded-2xl border-2 px-3.5 py-2 flex items-center justify-between text-xs', totalXp >= lv.minXp ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 text-slate-500']"
+                    >
+                        <div><strong>Lv.{{ lv.level }} {{ lv.title }} ({{ lv.minXp }} XP)</strong><div class="text-[11px]">{{ lv.perk }}</div></div>
+                        <span class="font-black text-[11px]">{{ totalXp >= lv.minXp ? 'TERBUKA' : 'TERKUNCI' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <RppModal v-if="showRppModal" :game="game" @close="showRppModal = false" />
+    </div>
+</template>
+
+<style scoped>
+.cloud-slow { animation: driftSlow 34s linear infinite; }
+.cloud-med { animation: driftSlow 24s linear infinite reverse; }
+@keyframes driftSlow {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(28px); }
+}
+.game-screen-enter-active { transition: opacity 0.24s ease, transform 0.24s ease; }
+.game-screen-leave-active { transition: opacity 0.16s ease, transform 0.16s ease; }
+.game-screen-enter-from { opacity: 0; transform: translateY(10px) scale(0.985); }
+.game-screen-leave-to { opacity: 0; transform: translateY(-6px) scale(0.99); }
+</style>
