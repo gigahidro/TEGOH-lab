@@ -16,7 +16,7 @@ defineProps({
 });
 
 const alias = ref('');
-const className = ref('X SMA / Fase E');
+const className = ref('');
 const isTutorMode = ref(false);
 const tutorCode = ref('');
 const loading = ref(false);
@@ -79,7 +79,7 @@ const submitGuest = async () => {
                         type="text"
                         required
                         minlength="2"
-                        placeholder="Contoh: Nadia / Penguji TP"
+                        placeholder="Masukkan nama atau alias"
                         class="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
                     />
                 </div>
@@ -89,7 +89,7 @@ const submitGuest = async () => {
                     <input
                         v-model="className"
                         type="text"
-                        placeholder="Contoh: X IPA 1 / PTIK UNS"
+                        placeholder="Masukkan kelas atau instansi"
                         class="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
                     />
                 </div>

@@ -79,7 +79,7 @@ const submitReflection = async () => {
                         rows="2"
                         required
                         minlength="5"
-                        placeholder="Contoh: Saya jadi paham perbedaan OR dan XOR saat kedua saklar bernilai 1."
+                        placeholder="Tuliskan konsep yang paling kamu pahami setelah mencoba LogicLab"
                         class="w-full rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
                     ></textarea>
                 </div>
@@ -93,7 +93,7 @@ const submitReflection = async () => {
                         rows="2"
                         required
                         minlength="5"
-                        placeholder="Contoh: Awalnya tertukar antara gerbang AND dan NAND pada rangkaian bertingkat."
+                        placeholder="Tuliskan kendala atau bagian materi yang sempat membingungkan"
                         class="w-full rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
                     ></textarea>
                 </div>
@@ -107,7 +107,7 @@ const submitReflection = async () => {
                         rows="2"
                         required
                         minlength="5"
-                        placeholder="Contoh: Sistem kunci ganda brankas, sensor lampu taman otomatis, dan saklar tangga."
+                        placeholder="Tuliskan contoh penerapan gerbang logika dalam kehidupan sehari-hari"
                         class="w-full rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
                     ></textarea>
                 </div>
