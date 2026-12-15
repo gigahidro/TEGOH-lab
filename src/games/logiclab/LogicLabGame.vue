@@ -130,16 +130,16 @@ const kiboGreeting = computed(() => {
 
 const primaryCta = computed(() => {
     if (exploredGates.value.length < 2) {
-        return { label: 'COBA LAB GERBANG ▶', action: () => openScreen('lab') };
+        return { label: 'COBA LAB GERBANG', action: () => openScreen('lab') };
     }
     if (completedMissions.value.length < 4) {
         return {
-            label: `MAIN STAGE ${nextMissionIndex.value + 1} ▶`,
+            label: `MAIN STAGE ${nextMissionIndex.value + 1}`,
             action: () => openScreen('missions', nextMissionIndex.value),
         };
     }
     return {
-        label: localProgress.value.is_passed ? 'ULANGI BOSS BATTLE ▶' : 'LAWAN BOSS SEKARANG ▶',
+        label: localProgress.value.is_passed ? 'ULANGI BOSS BATTLE' : 'LAWAN BOSS SEKARANG',
         action: () => openScreen('quiz'),
     };
 });
@@ -226,17 +226,25 @@ const openScreen = (screen, missionIdx = null) => {
                         v-if="activeScreen === 'map'"
                         type="button"
                         @click="playSfx('click'); emit('back-hub')"
-                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 border-b-4 text-slate-700 text-xs font-extrabold transition cursor-pointer"
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5 text-slate-700 text-xs font-extrabold transition cursor-pointer shrink-0"
+                        title="Keluar ke Daftar Modul"
                     >
-                        <span>&larr; Hub</span>
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span class="hidden sm:inline">Keluar</span>
                     </button>
                     <button
                         v-else
                         type="button"
                         @click="openScreen('map')"
-                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 text-sky-800 text-xs font-extrabold transition cursor-pointer"
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 active:border-b-2 active:translate-y-0.5 text-sky-800 text-xs font-extrabold transition cursor-pointer shrink-0"
+                        title="Kembali ke Peta"
                     >
-                        <span>&larr; Peta</span>
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span class="hidden sm:inline">Peta</span>
                     </button>
 
                     <div class="hidden md:flex items-center gap-2 shrink-0">
@@ -248,8 +256,11 @@ const openScreen = (screen, missionIdx = null) => {
                 </div>
 
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <span class="px-2 sm:px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black whitespace-nowrap">
-                        ★ {{ totalStars }}/15
+                    <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                        <span>{{ totalStars }}/15</span>
                     </span>
                     <button
                         type="button"
@@ -294,37 +305,8 @@ const openScreen = (screen, missionIdx = null) => {
             </div>
         </header>
 
-        <!-- QUICK LEARNING FLOW NAV BAR -->
-        <div class="relative z-10 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3 no-print">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-                <button
-                    v-for="tab in [
-                        { key: 'map', label: 'Peta' },
-                        { key: 'materi', label: '1. Materi IPO' },
-                        { key: 'lab', label: '2. Lab Gerbang' },
-                        { key: 'missions', label: '3. Misi Sirkuit' },
-                        { key: 'quiz', label: '4. Evaluasi Kuis' },
-                        { key: 'refleksi', label: '5. Refleksi' },
-                        { key: 'survei', label: '6. Survei Uji Coba' },
-                        ...(isTutor ? [{ key: 'analytics', label: 'Analitik Guru' }] : []),
-                    ]"
-                    :key="tab.key"
-                    type="button"
-                    @click="openScreen(tab.key)"
-                    :class="[
-                        'px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border-2 transition cursor-pointer',
-                        activeScreen === tab.key
-                            ? 'bg-[#355982] text-white border-[#1d324b]'
-                            : 'bg-white/90 text-slate-600 border-sky-200 hover:border-sky-400'
-                    ]"
-                >
-                    {{ tab.label }}
-                </button>
-            </div>
-        </div>
-
         <!-- MAIN STAGE -->
-        <div class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 space-y-5">
+        <div class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
             <Transition name="game-screen" mode="out-in">
                 <!-- SCREEN 1: PETA PETUALANGAN -->
                 <div v-if="activeScreen === 'map'" key="map" class="space-y-5">
@@ -357,9 +339,12 @@ const openScreen = (screen, missionIdx = null) => {
                                     <button
                                         type="button"
                                         @click="primaryCta.action"
-                                        class="font-gamedisplay px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 text-white text-sm font-bold cursor-pointer shadow-sm"
+                                        class="inline-flex items-center gap-2 font-gamedisplay px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 text-white text-sm font-bold cursor-pointer shadow-sm"
                                     >
-                                        {{ primaryCta.label }}
+                                        <span>{{ primaryCta.label }}</span>
+                                        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
@@ -383,7 +368,7 @@ const openScreen = (screen, missionIdx = null) => {
                             </p>
                         </div>
                         <span class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center">
-                            Buka Lab ▶
+                            Buka Lab
                         </span>
                     </button>
 
@@ -424,7 +409,34 @@ const openScreen = (screen, missionIdx = null) => {
                                     <span :class="['px-2 py-0.5 rounded-lg text-[10px] font-black', st.done ? 'bg-emerald-500 text-white' : 'bg-sky-100 text-sky-800']">
                                         {{ st.code }}
                                     </span>
-                                    <span :class="['text-xs font-black tracking-widest', st.done ? 'text-amber-500' : 'text-slate-300']">★★★</span>
+                                    <span class="inline-flex items-center gap-0.5" :class="st.done ? 'text-amber-500' : 'text-slate-300'">
+                                        <svg v-for="star in 3" :key="star" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-center py-1">
+                                    <svg v-if="st.icon === 'vault'" class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                                        <rect x="10" y="12" width="44" height="40" rx="8" fill="#FBBF24" stroke="#B45309" stroke-width="3.5" />
+                                        <rect x="16" y="18" width="32" height="28" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5" />
+                                        <circle cx="32" cy="32" r="8" fill="#F59E0B" stroke="#92400E" stroke-width="2.5" />
+                                        <path d="M28 32h8M32 28v8" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" />
+                                    </svg>
+                                    <svg v-else-if="st.icon === 'lamp'" class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                                        <circle cx="32" cy="26" r="16" fill="#FDE047" stroke="#CA8A04" stroke-width="3.5" />
+                                        <path d="M26 42h12l-2 10h-8l-2-10z" fill="#94A3B8" stroke="#475569" stroke-width="2.5" />
+                                        <path d="M27 26q5-8 10 0" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                                    </svg>
+                                    <svg v-else-if="st.icon === 'alarm'" class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                                        <path d="M20 44V28a12 12 0 0124 0v16H20z" fill="#FB7185" stroke="#BE123C" stroke-width="3.5" />
+                                        <rect x="14" y="44" width="36" height="8" rx="4" fill="#64748B" stroke="#334155" stroke-width="2.5" />
+                                        <path d="M12 24l6 4M52 24l-6 4M32 8v6" stroke="#F43F5E" stroke-width="3" stroke-linecap="round" />
+                                    </svg>
+                                    <svg v-else class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+                                        <path d="M12 48h14V36h14V24h14v24H12z" fill="#38BDF8" stroke="#0369A1" stroke-width="3.5" stroke-linejoin="round" />
+                                        <circle cx="32" cy="14" r="6" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5" />
+                                    </svg>
                                 </div>
                                 <div>
                                     <div class="font-gamedisplay text-sm sm:text-base font-bold text-slate-900">{{ st.title }}</div>
@@ -461,7 +473,7 @@ const openScreen = (screen, missionIdx = null) => {
                             </div>
                         </div>
                         <span class="px-5 py-3 rounded-2xl bg-white text-rose-600 border-b-4 border-rose-200 text-xs sm:text-sm font-black shrink-0 text-center">
-                            {{ localProgress.is_passed ? 'Tantang Lagi ▶' : 'Lawan Boss ▶' }}
+                            {{ localProgress.is_passed ? 'Tantang Lagi' : 'Lawan Boss' }}
                         </span>
                     </button>
 

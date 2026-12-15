@@ -19,10 +19,7 @@ const emit = defineEmits(['go-lab', 'go-missions']);
         <div class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-black uppercase">
-                        Tahap 1 • Orientasi Konsep
-                    </span>
-                    <h2 class="font-gamedisplay text-xl font-bold text-slate-900 mt-1">
+                    <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
                         Model Input - Process - Output (Von Neumann)
                     </h2>
                 </div>
@@ -31,7 +28,7 @@ const emit = defineEmits(['go-lab', 'go-missions']);
                     @click="emit('go-lab')"
                     class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-600 border-b-4 text-slate-900 text-xs font-black cursor-pointer"
                 >
-                    Lanjut ke Lab Simulasi ▶
+                    Lanjut ke Lab Simulasi
                 </button>
             </div>
 
@@ -64,10 +61,7 @@ const emit = defineEmits(['go-lab', 'go-missions']);
         <!-- Ringkasan 5 Gerbang Logika -->
         <div class="rounded-3xl bg-white border-2 border-emerald-200 shadow-[0_6px_0_0_#A7F3D0] p-5 sm:p-6 space-y-4">
             <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">
-                    Bekal Simulasi
-                </span>
-                <h2 class="font-gamedisplay text-xl font-bold text-slate-900 mt-1">
+                <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
                     Lima Gerbang Logika Dasar di dalam ALU
                 </h2>
             </div>
@@ -126,14 +120,14 @@ const emit = defineEmits(['go-lab', 'go-missions']);
                 @click="emit('go-lab')"
                 class="font-gamedisplay px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-600 border-b-4 text-slate-900 text-sm font-bold cursor-pointer"
             >
-                Coba Lab Gerbang Logika ▶
+                Coba Lab Gerbang Logika
             </button>
             <button
                 type="button"
                 @click="emit('go-missions')"
                 class="font-gamedisplay px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-700 border-b-4 text-white text-sm font-bold cursor-pointer"
             >
-                Langsung ke Misi Sirkuit ▶
+                Langsung ke Misi Sirkuit
             </button>
         </div>
     </div>

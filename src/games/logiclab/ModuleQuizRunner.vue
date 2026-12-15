@@ -296,7 +296,7 @@ const restartAssessment = () => {
                     @click="restartAssessment"
                     class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black cursor-pointer min-h-[44px]"
                 >
-                    Main Lagi ▶
+                    Main Lagi
                 </button>
             </div>
 
@@ -485,18 +485,24 @@ const restartAssessment = () => {
                     type="button"
                     :disabled="currentIndex === 0"
                     @click="prevQuestion"
-                    class="px-4 py-2.5 rounded-2xl border-2 border-slate-300 border-b-4 active:border-b-2 active:translate-y-0.5 bg-white text-slate-700 text-xs font-black hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[44px]"
+                    class="inline-flex items-center gap-1 px-4 py-2.5 rounded-2xl border-2 border-slate-300 border-b-4 active:border-b-2 active:translate-y-0.5 bg-white text-slate-700 text-xs font-black hover:bg-slate-50 disabled:opacity-40 cursor-pointer min-h-[44px]"
                 >
-                    ← Mundur
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>Mundur</span>
                 </button>
                 <div class="flex items-center gap-2">
                     <button
                         v-if="currentIndex < currentQuestions.length - 1"
                         type="button"
                         @click="nextQuestion"
-                        class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black cursor-pointer transition min-h-[44px]"
+                        class="inline-flex items-center gap-1 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs font-black cursor-pointer transition min-h-[44px]"
                     >
-                        Lanjut →
+                        <span>Lanjut</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
                     </button>
                     <button
                         v-else

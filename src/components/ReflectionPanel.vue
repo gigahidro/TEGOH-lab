@@ -50,14 +50,11 @@ const submitReflection = async () => {
         <div class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">
-                        Refleksi Pembelajaran
-                    </span>
-                    <h2 class="font-gamedisplay text-xl font-bold text-slate-900 mt-1">
-                        Catat Pemahaman & Kendalamu
+                    <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
+                        Refleksi Belajar Siswa
                     </h2>
                     <p class="text-xs text-slate-500 font-semibold">
-                        Refleksi ini membantu guru/tentor mengetahui bagian konsep yang masih sulit dipahami siswa.
+                        Catat pemahaman dan bagian materi yang masih terasa sulit.
                     </p>
                 </div>
                 <button
@@ -65,7 +62,7 @@ const submitReflection = async () => {
                     @click="emit('go-survey')"
                     class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-800 text-xs font-extrabold cursor-pointer"
                 >
-                    Lanjut Isi Survei Media &rarr;
+                    Lanjut Isi Survei Media
                 </button>
             </div>
 

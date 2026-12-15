@@ -181,7 +181,7 @@ onUnmounted(() => {
                         : 'bg-amber-300 text-slate-900 border-amber-500 hover:bg-amber-200'
                 ]"
             >
-                {{ pulseTimer ? 'Berhenti ■' : 'Auto-Uji ▶' }}
+                {{ pulseTimer ? 'Berhenti' : 'Auto-Uji' }}
             </button>
         </div>
 
@@ -325,7 +325,7 @@ onUnmounted(() => {
                         @click="emit('start-missions')"
                         class="px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white border-2 border-sky-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-xs font-black cursor-pointer transition min-h-[44px]"
                     >
-                        Mainkan Misi ▶
+                        Mainkan Misi
                     </button>
                 </div>
             </div>

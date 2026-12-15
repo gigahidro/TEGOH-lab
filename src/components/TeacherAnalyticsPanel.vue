@@ -35,11 +35,8 @@ watch(sourceFilter, loadAnalytics);
         <div class="rounded-3xl bg-white border-2 border-sky-200 p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase">
-                        Dashboard Analitik Guru / Penguji TP
-                    </span>
-                    <h2 class="font-gamedisplay text-xl font-bold text-slate-900 mt-1">
-                        Rekap Capaian, Butir Soal, Refleksi & Uji Coba Media
+                    <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
+                        Analitik Capaian, Butir Soal, Refleksi &amp; Survei Media
                     </h2>
                 </div>
 

@@ -114,14 +114,14 @@ const submitGuest = async () => {
                     :disabled="loading"
                     class="w-full font-gamedisplay py-3 rounded-2xl bg-[#355982] hover:bg-[#264263] text-white text-sm font-bold border-b-4 border-[#1d324b] active:border-b-2 active:translate-y-0.5 transition disabled:opacity-60"
                 >
-                    {{ loading ? 'Memulai Sesi...' : 'Mulai Belajar ▶' }}
+                    {{ loading ? 'Memulai Sesi...' : 'Mulai Belajar' }}
                 </button>
             </form>
 
             <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                 <span>Punya akun TEGOH?</span>
                 <a :href="tegohMainUrl" class="font-bold text-[#355982] hover:underline">
-                    Masuk lewat tegoh.id &rarr;
+                    Masuk lewat tegoh.id
                 </a>
             </div>
         </div>

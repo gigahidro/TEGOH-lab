@@ -55,14 +55,11 @@ const submitSurvey = async () => {
 <template>
     <div class="rounded-3xl bg-white border-2 border-emerald-200 shadow-[0_6px_0_0_#A7F3D0] p-5 sm:p-6 space-y-5">
         <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">
-                Evaluasi Kelayakan Media (Uji Coba TP)
-            </span>
-            <h2 class="font-gamedisplay text-xl font-bold text-slate-900 mt-1">
+            <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
                 Kuesioner Penilaian Media Pembelajaran
             </h2>
-            <p class="text-xs text-slate-600 font-semibold">
-                Berikan penilaian jujur pada skala 1 (Sangat Kurang) sampai 5 (Sangat Baik) setelah mencoba simulasi, misi, dan kuis.
+            <p class="text-xs text-slate-600 font-semibold mt-0.5">
+                Berikan penilaian pada skala 1 (Sangat Kurang) sampai 5 (Sangat Baik) setelah mencoba simulasi, misi, dan kuis.
             </p>
         </div>
 
