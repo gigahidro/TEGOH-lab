@@ -72,16 +72,14 @@ const openGame = async (slug, screen = 'map') => {
 
 const handleAuthenticated = async (newSession) => {
     session.value = newSession;
+    activeSlug.value = null;
+    activePayload.value = null;
     showAuthModal.value = false;
     const cat = await api.getCatalog();
     catalog.value = cat.games || [];
 };
 
-const handleLogout = async () => {
-    await api.logout();
-    session.value = null;
-    activeSlug.value = null;
-    activePayload.value = null;
+const openSwitchSession = () => {
     showAuthModal.value = true;
 };
 
@@ -133,7 +131,7 @@ onMounted(refreshSessionAndCatalog);
                     <button
                         v-if="session"
                         type="button"
-                        @click="handleLogout"
+                        @click="openSwitchSession"
                         class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 hover:border-slate-400 hover:-translate-y-0.5 active:translate-y-0 text-xs font-semibold text-slate-700 transition-all duration-150 cursor-pointer shadow-2xs"
                     >
                         Ganti Sesi
@@ -245,6 +243,7 @@ onMounted(refreshSessionAndCatalog);
     <AuthModal
         v-if="showAuthModal"
         :closable="Boolean(session)"
+        :current-session="session"
         :tegoh-main-url="tegoMainUrl"
         @authenticated="handleAuthenticated"
         @close="showAuthModal = false"
