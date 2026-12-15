@@ -21,13 +21,6 @@ const activeComponent = computed(() => {
     return type ? GAME_REGISTRY[type] || null : null;
 });
 
-const roleLabel = computed(() => {
-    const r = session.value?.role;
-    if (r === 'ADMIN') return 'Admin';
-    if (r === 'TUTOR') return 'Pengajar';
-    return 'Siswa';
-});
-
 const isTutor = computed(() => ['TUTOR', 'ADMIN'].includes(session.value?.role));
 
 const refreshSessionAndCatalog = async () => {
@@ -128,18 +121,20 @@ onMounted(refreshSessionAndCatalog);
                     </span>
                 </div>
 
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <div v-if="session" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-600">
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <div v-if="session" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 mr-1">
                         <span class="font-bold text-slate-900">{{ session.alias }}</span>
-                        <span class="text-slate-300">•</span>
-                        <span>{{ roleLabel }}</span>
+                        <template v-if="isTutor">
+                            <span class="text-slate-300">•</span>
+                            <span class="font-semibold text-[#355982]">Pengajar</span>
+                        </template>
                     </div>
 
                     <button
                         v-if="session"
                         type="button"
                         @click="handleLogout"
-                        class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 hover:border-slate-400 hover:-translate-y-0.5 active:translate-y-0 text-xs font-semibold text-slate-700 transition-all duration-150 cursor-pointer shadow-2xs"
                     >
                         Ganti Sesi
                     </button>
@@ -147,14 +142,14 @@ onMounted(refreshSessionAndCatalog);
                         v-else
                         type="button"
                         @click="showAuthModal = true"
-                        class="px-3.5 py-1.5 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold transition cursor-pointer"
+                        class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 hover:border-slate-400 hover:-translate-y-0.5 active:translate-y-0 text-xs font-bold text-slate-700 transition-all duration-150 cursor-pointer shadow-2xs"
                     >
                         Masuk
                     </button>
 
                     <a
                         :href="tegoMainUrl"
-                        class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#355982] transition"
+                        class="px-3.5 py-1.5 rounded-lg bg-[#355982] hover:bg-[#25405f] hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 text-white text-xs font-bold transition-all duration-150"
                     >
                         Portal TEGOH
                     </a>
@@ -167,18 +162,13 @@ onMounted(refreshSessionAndCatalog);
                 {{ errorBanner }}
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200/80 pb-4">
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
-                        Game &amp; Modul Belajar
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        Pilih modul simulasi interaktif untuk mulai belajar dan mengerjakan misi.
-                    </p>
-                </div>
-                <div v-if="session" class="sm:hidden text-xs text-slate-600">
-                    Sesi: <strong class="text-slate-900">{{ session.alias }}</strong> ({{ roleLabel }})
-                </div>
+            <div class="border-b border-slate-200/80 pb-4">
+                <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
+                    Game &amp; Modul Belajar
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Pilih modul simulasi interaktif untuk mulai belajar dan mengerjakan misi.
+                </p>
             </div>
 
             <div class="grid grid-cols-1 gap-3.5">
