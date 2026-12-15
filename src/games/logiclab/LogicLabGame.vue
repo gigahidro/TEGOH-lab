@@ -374,8 +374,11 @@ const openScreen = (screen, missionIdx = null) => {
                                 Latihan bebas: klik saklar 0/1 dan amati tabel kebenaran sebelum masuk misi.
                             </p>
                         </div>
-                        <span class="px-4 py-2.5 rounded-2xl bg-amber-400 group-hover:bg-amber-300 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center transition-colors">
-                            Buka Lab
+                        <span class="inline-flex items-center gap-1.5 text-amber-800 text-xs sm:text-sm font-black shrink-0 self-end sm:self-center">
+                            <span>Buka Lab</span>
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
                         </span>
                     </button>
 
@@ -479,8 +482,11 @@ const openScreen = (screen, missionIdx = null) => {
                                 </p>
                             </div>
                         </div>
-                        <span class="px-5 py-3 rounded-2xl bg-white group-hover:bg-rose-50 text-rose-600 border-b-4 border-rose-200 text-xs sm:text-sm font-black shrink-0 text-center transition-colors">
-                            {{ localProgress.is_passed ? 'Tantang Lagi' : 'Lawan Boss' }}
+                        <span class="inline-flex items-center gap-1.5 text-white text-xs sm:text-sm font-black shrink-0 self-end sm:self-center">
+                            <span>{{ localProgress.is_passed ? 'Tantang Lagi' : 'Lawan Boss' }}</span>
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
                         </span>
                     </button>
 
