@@ -63,7 +63,7 @@ const submitGuest = async () => {
                 <div class="flex items-center gap-3">
                     <img src="/images/logo-lab.png" alt="TEGOH Lab" class="w-11 h-11 rounded-xl shadow-xs object-cover shrink-0" />
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900">
+                        <h2 class="text-xl font-semibold text-slate-900">
                             {{ currentSession ? 'Ganti Sesi Belajar' : 'Masuk ke TEGOH Lab' }}
                         </h2>
                         <p v-if="currentSession" class="text-xs text-slate-500">

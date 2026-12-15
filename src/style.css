@@ -7,10 +7,18 @@
         font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
     }
 
+    h1:not(.font-sans):not(.font-gamedisplay),
+    h2:is(.text-xl, .text-2xl, .text-3xl, .text-4xl):not(.font-sans):not(.uppercase):not(.font-gamedisplay),
     .font-heading {
         font-family: 'Lora', Georgia, serif;
         font-weight: 600;
         letter-spacing: -0.015em;
+    }
+
+    .font-game h1,
+    .font-game h2,
+    .font-game h3 {
+        font-family: 'Fredoka', 'Nunito', ui-sans-serif, system-ui, sans-serif;
     }
 }
 
