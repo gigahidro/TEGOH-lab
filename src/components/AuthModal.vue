@@ -47,7 +47,7 @@ const submitGuest = async () => {
                 <div class="flex items-center gap-3">
                     <img src="/images/logo-lab.png" alt="TEGOH Lab" class="w-11 h-11 rounded-xl shadow-xs object-cover shrink-0" />
                     <div>
-                        <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
+                        <h2 class="text-xl font-bold text-slate-900">
                             Masuk ke TEGOH Lab
                         </h2>
                     </div>
@@ -112,7 +112,7 @@ const submitGuest = async () => {
                 <button
                     type="submit"
                     :disabled="loading"
-                    class="w-full font-gamedisplay py-3 rounded-2xl bg-[#355982] hover:bg-[#264263] text-white text-sm font-bold border-b-4 border-[#1d324b] active:border-b-2 active:translate-y-0.5 transition disabled:opacity-60"
+                    class="w-full py-3 rounded-xl bg-[#355982] hover:bg-[#25405f] hover:-translate-y-0.5 text-white text-sm font-bold border-b-4 border-[#1d324b] active:border-b-2 active:translate-y-0.5 transition-all duration-150 disabled:opacity-60 cursor-pointer"
                 >
                     {{ loading ? 'Memulai Sesi...' : 'Mulai Belajar' }}
                 </button>

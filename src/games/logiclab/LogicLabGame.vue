@@ -198,7 +198,7 @@ const openScreen = (screen, missionIdx = null) => {
 </script>
 
 <template>
-    <div class="relative min-h-dvh bg-gradient-to-b from-[#DFF2FF] via-[#F2FAFF] to-[#E9F9F0] text-slate-800 flex flex-col overflow-x-clip">
+    <div class="relative min-h-dvh font-game bg-gradient-to-b from-[#DFF2FF] via-[#F2FAFF] to-[#E9F9F0] text-slate-800 flex flex-col overflow-x-clip">
         <!-- Soft Cartoon Sky Clouds Backdrop -->
         <div class="pointer-events-none fixed inset-x-0 top-14 z-0 overflow-hidden opacity-75 no-print" aria-hidden="true">
             <svg class="w-full h-36" viewBox="0 0 1200 140" preserveAspectRatio="none" fill="none">

@@ -7,8 +7,6 @@
         font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
     }
 
-    h1:not(.font-sans):not(.font-gamedisplay),
-    h2:is(.text-xl, .text-2xl, .text-3xl, .text-4xl):not(.font-sans):not(.uppercase):not(.font-gamedisplay),
     .font-heading {
         font-family: 'Lora', Georgia, serif;
         font-weight: 600;
