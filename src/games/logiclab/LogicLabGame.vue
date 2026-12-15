@@ -514,13 +514,13 @@ const openScreen = (screen, missionIdx = null) => {
                             class="text-left rounded-3xl bg-white hover:bg-emerald-50/50 border-2 border-emerald-200 hover:border-emerald-400 border-b-4 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0.5 active:border-b-2 p-4 transition-all duration-200 cursor-pointer"
                         >
                             <div class="text-[11px] font-black uppercase text-emerald-700">
-                                Survei Media • {{ localSurvey ? `Sudah Diisi (${localSurvey.avg_score}/5)` : 'Belum Diisi' }}
+                                Umpan Balik • {{ localSurvey ? `Sudah Diisi (${localSurvey.avg_score}/5)` : 'Belum Diisi' }}
                             </div>
                             <div class="font-gamedisplay text-base font-bold text-slate-900 mt-0.5">
-                                Kuesioner Uji Coba Media (TP)
+                                Kuesioner Penilaian Media
                             </div>
                             <p class="text-xs text-slate-500 mt-1">
-                                Penilaian kelayakan media oleh siswa/responden uji coba.
+                                Berikan penilaian dan masukan untuk pengembangan media ini.
                             </p>
                         </button>
                     </div>

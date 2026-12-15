@@ -91,16 +91,16 @@ const submitGuest = async () => {
 
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none pt-1">
                     <input v-model="isTutorMode" type="checkbox" class="rounded border-slate-300 text-[#355982]" />
-                    <span>Masuk sebagai Guru / Dosen Penguji (akses Dashboard Analitik)</span>
+                    <span>Masuk sebagai Guru / Tentor (akses Analitik)</span>
                 </label>
 
                 <div v-if="isTutorMode">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru / Penguji</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Guru / Tentor</label>
                     <input
                         v-model="tutorCode"
                         type="password"
                         required
-                        placeholder="Masukkan kode akses demo guru"
+                        placeholder="Masukkan kode akses guru"
                         class="w-full rounded-xl border-2 border-amber-200 bg-amber-50/40 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
                     />
                 </div>

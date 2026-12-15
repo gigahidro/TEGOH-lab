@@ -47,7 +47,7 @@ watch(sourceFilter, loadAnalytics);
                     >
                         <option value="all">Semua Sesi</option>
                         <option value="tegoh_sso">Siswa TEGOH (SSO)</option>
-                        <option value="guest_demo">Tamu / Uji Coba</option>
+                        <option value="guest_demo">Pengguna Tamu</option>
                     </select>
                     <button
                         type="button"
@@ -123,7 +123,7 @@ watch(sourceFilter, loadAnalytics);
                                     <td class="py-2 px-3 text-slate-600">{{ s.class_name }}</td>
                                     <td class="py-2 px-3 text-center">
                                         <span class="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-600">
-                                            {{ s.auth_source === 'tegoh_sso' ? 'TEGOH SSO' : 'Tamu/Uji' }}
+                                            {{ s.auth_source === 'tegoh_sso' ? 'TEGOH SSO' : 'Tamu' }}
                                         </span>
                                     </td>
                                     <td class="py-2 px-3 text-center">{{ s.gates_count }}/5</td>
