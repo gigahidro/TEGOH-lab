@@ -256,8 +256,11 @@ const openScreen = (screen, missionIdx = null) => {
                 </div>
 
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black whitespace-nowrap">
-                        <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <span
+                        class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-amber-700 whitespace-nowrap select-none"
+                        title="Total Bintang Terkumpul (Statistik)"
+                    >
+                        <svg class="w-4 h-4 text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                         </svg>
                         <span>{{ totalStars }}/15</span>
@@ -265,7 +268,7 @@ const openScreen = (screen, missionIdx = null) => {
                     <button
                         type="button"
                         @click="playSfx('click'); showRankModal = true"
-                        class="px-2 sm:px-2.5 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 border-b-4 text-indigo-800 text-[11px] sm:text-xs font-black cursor-pointer whitespace-nowrap"
+                        class="px-2 sm:px-2.5 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-indigo-800 text-[11px] sm:text-xs font-black cursor-pointer transition-all duration-150 whitespace-nowrap"
                     >
                         Lv.{{ rankInfo.current.level }}<span class="hidden sm:inline"> • {{ totalXp }} XP</span>
                     </button>
@@ -273,8 +276,10 @@ const openScreen = (screen, missionIdx = null) => {
                         type="button"
                         @click="toggleSound"
                         :class="[
-                            'px-2 sm:px-2.5 py-1.5 rounded-xl border-2 border-b-4 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer',
-                            soundEnabled ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : 'bg-slate-100 border-slate-300 text-slate-500'
+                            'px-2 sm:px-2.5 py-1.5 rounded-xl border-2 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-[11px] font-black flex items-center gap-1.5 transition-all duration-150 cursor-pointer',
+                            soundEnabled
+                                ? 'bg-emerald-100 hover:bg-emerald-200 border-emerald-400 text-emerald-800'
+                                : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-600'
                         ]"
                     >
                         <span>{{ soundEnabled ? 'Suara ON' : 'OFF' }}</span>
@@ -282,14 +287,16 @@ const openScreen = (screen, missionIdx = null) => {
                     <button
                         type="button"
                         @click="playSfx('click'); showGuideModal = true"
-                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 text-sky-900 text-[11px] font-black cursor-pointer"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-sky-900 text-[11px] font-black cursor-pointer transition-all duration-150"
+                        title="Panduan Belajar"
                     >
                         ?
                     </button>
                     <button
                         type="button"
                         @click="playSfx('click'); showRppModal = true"
-                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 border-b-4 text-slate-700 text-[11px] font-extrabold cursor-pointer"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-200 hover:border-slate-300 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-slate-700 text-[11px] font-extrabold cursor-pointer transition-all duration-150"
+                        title="Lihat Perangkat Ajar / RPP"
                     >
                         RPP
                     </button>
@@ -297,7 +304,7 @@ const openScreen = (screen, missionIdx = null) => {
                         v-if="isTutor"
                         type="button"
                         @click="openScreen('analytics')"
-                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 border-b-4 text-slate-900 text-[11px] font-black cursor-pointer"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-slate-900 text-[11px] font-black cursor-pointer transition-all duration-150"
                     >
                         Analitik
                     </button>
@@ -332,14 +339,14 @@ const openScreen = (screen, missionIdx = null) => {
                                     <button
                                         type="button"
                                         @click="openScreen('materi')"
-                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 text-sky-900 text-sm font-bold cursor-pointer"
+                                        class="font-gamedisplay px-4 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-sky-900 text-sm font-bold transition-all duration-150 cursor-pointer"
                                     >
                                         Baca Materi IPO
                                     </button>
                                     <button
                                         type="button"
                                         @click="primaryCta.action"
-                                        class="inline-flex items-center gap-2 font-gamedisplay px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 text-white text-sm font-bold cursor-pointer shadow-sm"
+                                        class="inline-flex items-center gap-2 font-gamedisplay px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 border-b-4 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 text-white text-sm font-bold transition-all duration-150 cursor-pointer shadow-sm"
                                     >
                                         <span>{{ primaryCta.label }}</span>
                                         <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -354,7 +361,7 @@ const openScreen = (screen, missionIdx = null) => {
                     <button
                         type="button"
                         @click="openScreen('lab')"
-                        class="w-full text-left rounded-3xl bg-amber-50 hover:bg-amber-100/70 border-2 border-amber-300 border-b-4 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        class="group w-full text-left rounded-3xl bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-300 border-b-4 hover:-translate-y-1 hover:shadow-md active:translate-y-0.5 active:border-b-2 p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                         <div class="space-y-1">
                             <div class="text-xs font-extrabold text-amber-700">
@@ -367,7 +374,7 @@ const openScreen = (screen, missionIdx = null) => {
                                 Latihan bebas: klik saklar 0/1 dan amati tabel kebenaran sebelum masuk misi.
                             </p>
                         </div>
-                        <span class="px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center">
+                        <span class="px-4 py-2.5 rounded-2xl bg-amber-400 group-hover:bg-amber-300 text-slate-900 border-2 border-amber-600 border-b-4 text-xs font-black shrink-0 text-center transition-colors">
                             Buka Lab
                         </span>
                     </button>
@@ -394,12 +401,12 @@ const openScreen = (screen, missionIdx = null) => {
                                 type="button"
                                 @click="openScreen('missions', st.id)"
                                 :class="[
-                                    'relative text-left rounded-2xl border-2 border-b-4 p-3.5 sm:p-4 transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between gap-3 min-h-[145px]',
+                                    'relative text-left rounded-2xl border-2 border-b-4 p-3.5 sm:p-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-md active:translate-y-0.5 active:border-b-2 cursor-pointer flex flex-col justify-between gap-3 min-h-[145px] group',
                                     st.done
-                                        ? 'bg-emerald-50 border-emerald-400'
+                                        ? 'bg-emerald-50 hover:bg-emerald-100/70 border-emerald-400'
                                         : st.isNext
-                                            ? 'bg-amber-50 border-amber-400 ring-4 ring-amber-300/40'
-                                            : 'bg-white border-sky-200 hover:border-sky-400'
+                                            ? 'bg-amber-50 hover:bg-amber-100/70 border-amber-400 ring-4 ring-amber-300/40'
+                                            : 'bg-white border-sky-200 hover:border-sky-400 hover:bg-sky-50/50'
                                 ]"
                             >
                                 <span v-if="st.isNext" class="absolute -top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400 border-2 border-amber-600 text-slate-900 text-[10px] font-black animate-bounce">
@@ -449,10 +456,10 @@ const openScreen = (screen, missionIdx = null) => {
                     <button
                         type="button"
                         @click="openScreen('quiz')"
-                        class="w-full text-left rounded-3xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 border-2 border-rose-700 border-b-4 p-4 sm:p-5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
+                        class="group w-full text-left rounded-3xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 border-2 border-rose-700 border-b-4 hover:-translate-y-1 hover:shadow-xl hover:brightness-105 active:translate-y-0.5 active:border-b-2 p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
                     >
                         <div class="flex items-center gap-4">
-                            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0 p-1">
+                            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0 p-1 group-hover:scale-105 transition-transform duration-200">
                                 <LogicMascot variant="boss" mood="idle" size-class="w-14 h-14" />
                             </div>
                             <div class="text-white">
@@ -472,7 +479,7 @@ const openScreen = (screen, missionIdx = null) => {
                                 </p>
                             </div>
                         </div>
-                        <span class="px-5 py-3 rounded-2xl bg-white text-rose-600 border-b-4 border-rose-200 text-xs sm:text-sm font-black shrink-0 text-center">
+                        <span class="px-5 py-3 rounded-2xl bg-white group-hover:bg-rose-50 text-rose-600 border-b-4 border-rose-200 text-xs sm:text-sm font-black shrink-0 text-center transition-colors">
                             {{ localProgress.is_passed ? 'Tantang Lagi' : 'Lawan Boss' }}
                         </span>
                     </button>
@@ -482,10 +489,10 @@ const openScreen = (screen, missionIdx = null) => {
                         <button
                             type="button"
                             @click="openScreen('refleksi')"
-                            class="text-left rounded-3xl bg-white border-2 border-indigo-200 p-4 hover:border-indigo-400 transition cursor-pointer"
+                            class="text-left rounded-3xl bg-white hover:bg-indigo-50/50 border-2 border-indigo-200 hover:border-indigo-400 border-b-4 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0.5 active:border-b-2 p-4 transition-all duration-200 cursor-pointer"
                         >
                             <div class="text-[11px] font-black uppercase text-indigo-700">
-                                Langkah 5 • {{ localReflections.length }} Catatan
+                                Refleksi • {{ localReflections.length }} Catatan
                             </div>
                             <div class="font-gamedisplay text-base font-bold text-slate-900 mt-0.5">
                                 Isi Refleksi Belajar Siswa
@@ -498,10 +505,10 @@ const openScreen = (screen, missionIdx = null) => {
                         <button
                             type="button"
                             @click="openScreen('survei')"
-                            class="text-left rounded-3xl bg-white border-2 border-emerald-200 p-4 hover:border-emerald-400 transition cursor-pointer"
+                            class="text-left rounded-3xl bg-white hover:bg-emerald-50/50 border-2 border-emerald-200 hover:border-emerald-400 border-b-4 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0.5 active:border-b-2 p-4 transition-all duration-200 cursor-pointer"
                         >
                             <div class="text-[11px] font-black uppercase text-emerald-700">
-                                Langkah 6 • {{ localSurvey ? `Sudah Diisi (${localSurvey.avg_score}/5)` : 'Belum Diisi' }}
+                                Survei Media • {{ localSurvey ? `Sudah Diisi (${localSurvey.avg_score}/5)` : 'Belum Diisi' }}
                             </div>
                             <div class="font-gamedisplay text-base font-bold text-slate-900 mt-0.5">
                                 Kuesioner Uji Coba Media (TP)
