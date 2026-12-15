@@ -45,15 +45,10 @@ const submitGuest = async () => {
         <div class="bg-white rounded-3xl border-2 border-sky-200 shadow-2xl max-w-md w-full p-6 space-y-5">
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-[#355982] text-white flex items-center justify-center font-black text-lg shadow-sm">
-                        L
-                    </div>
+                    <img src="/images/logo-lab.png" alt="TEGOH Lab" class="w-11 h-11 rounded-xl shadow-xs object-cover shrink-0" />
                     <div>
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#355982]">
-                            TEGOH Learning Lab
-                        </div>
                         <h2 class="font-gamedisplay text-xl font-bold text-slate-900">
-                            Masuk ke Sesi Belajar
+                            Masuk ke TEGOH Lab
                         </h2>
                     </div>
                 </div>

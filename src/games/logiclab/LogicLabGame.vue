@@ -20,12 +20,13 @@ const props = defineProps({
     initialReflections: { type: Array, default: () => [] },
     initialSurvey: { type: Object, default: null },
     session: { type: Object, required: true },
+    initialScreen: { type: String, default: 'map' },
 });
 
 const emit = defineEmits(['back-hub']);
 
 // 'map' | 'materi' | 'lab' | 'missions' | 'quiz' | 'refleksi' | 'survei' | 'analytics'
-const activeScreen = ref('map');
+const activeScreen = ref(props.initialScreen || 'map');
 const missionInitialLevel = ref(0);
 const showRppModal = ref(false);
 const showRankModal = ref(false);
@@ -238,10 +239,8 @@ const openScreen = (screen, missionIdx = null) => {
                         <span>&larr; Peta</span>
                     </button>
 
-                    <div class="hidden md:flex items-center gap-1.5 shrink-0">
-                        <span class="w-7 h-7 rounded-xl bg-sky-500 text-white flex items-center justify-center font-black text-xs border-b-2 border-sky-700">
-                            L
-                        </span>
+                    <div class="hidden md:flex items-center gap-2 shrink-0">
+                        <img src="/images/logo-lab.png" alt="TEGOH Lab" class="w-7 h-7 rounded-lg object-cover shrink-0" />
                         <span class="text-base font-gamedisplay font-bold tracking-wide text-sky-900">
                             LOGICLAB
                         </span>
