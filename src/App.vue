@@ -23,6 +23,29 @@ const activeComponent = computed(() => {
 
 const isTutor = computed(() => ['TUTOR', 'ADMIN'].includes(session.value?.role));
 
+const portalButtonUrl = computed(() => {
+    const base = tegoMainUrl.value || 'https://tegoh.id';
+    if (!session.value || session.value.auth_source !== 'tegoh_sso') {
+        return base;
+    }
+
+    try {
+        const parsed = new URL(base);
+        const sub = session.value.role === 'TUTOR' ? 'tentor' : 'murid';
+        const cleanHost = parsed.hostname.replace(/^www\./i, '');
+        if (cleanHost === '127.0.0.1') {
+            return `${parsed.origin}/bank-soal`;
+        }
+        const hostWithSub = /^(murid|tentor)\./i.test(cleanHost)
+            ? cleanHost.replace(/^(murid|tentor)\./i, `${sub}.`)
+            : `${sub}.${cleanHost}`;
+        const portSuffix = parsed.port ? `:${parsed.port}` : '';
+        return `${parsed.protocol}//${hostWithSub}${portSuffix}/bank-soal`;
+    } catch {
+        return base;
+    }
+});
+
 const parseHashRoute = () => {
     const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
     if (!raw) return { slug: null, screen: 'map' };
@@ -236,7 +259,7 @@ onUnmounted(() => {
                     </button>
 
                     <a
-                        :href="tegoMainUrl"
+                        :href="portalButtonUrl"
                         class="px-3.5 py-1.5 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold transition"
                     >
                         Portal TEGOH
