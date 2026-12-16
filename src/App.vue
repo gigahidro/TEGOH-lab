@@ -222,7 +222,7 @@ onUnmounted(() => {
                         v-if="session"
                         type="button"
                         @click="openSwitchSession"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 hover:border-slate-400 hover:-translate-y-0.5 active:translate-y-0 text-xs font-semibold text-slate-700 transition-all duration-150 cursor-pointer shadow-2xs"
+                        class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer shadow-2xs"
                     >
                         Ganti Sesi
                     </button>
@@ -230,14 +230,14 @@ onUnmounted(() => {
                         v-else
                         type="button"
                         @click="showAuthModal = true"
-                        class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 hover:border-slate-400 hover:-translate-y-0.5 active:translate-y-0 text-xs font-bold text-slate-700 transition-all duration-150 cursor-pointer shadow-2xs"
+                        class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer shadow-2xs"
                     >
                         Masuk
                     </button>
 
                     <a
                         :href="tegoMainUrl"
-                        class="px-3.5 py-1.5 rounded-lg bg-[#355982] hover:bg-[#25405f] hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 text-white text-xs font-bold transition-all duration-150"
+                        class="px-3.5 py-1.5 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold transition"
                     >
                         Portal TEGOH
                     </a>
@@ -269,11 +269,11 @@ onUnmounted(() => {
                     @click="!gameLoading && openGame(mod.slug, 'map')"
                     @keydown.enter.prevent="!gameLoading && openGame(mod.slug, 'map')"
                     @keydown.space.prevent="!gameLoading && openGame(mod.slug, 'map')"
-                    class="group rounded-xl border border-[#355982]/25 bg-white hover:bg-[#F4F8FD] hover:border-[#355982] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#355982]/40"
+                    class="rounded-xl border border-[#355982]/20 bg-white hover:border-[#355982]/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#355982]/40"
                     :class="gameLoading ? 'opacity-70 pointer-events-none' : ''"
                 >
                     <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border border-sky-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs group-hover:scale-105 group-hover:border-[#355982]/40 transition-all duration-200">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border border-sky-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                             <LogicMascot
                                 variant="kibo"
                                 :mood="mod.progress?.is_passed ? 'happy' : 'idle'"
@@ -299,7 +299,7 @@ onUnmounted(() => {
                                 </span>
                             </div>
 
-                            <h2 class="text-base font-bold text-slate-900 group-hover:text-[#355982] transition-colors duration-200 leading-snug">
+                            <h2 class="text-base font-bold text-slate-900 leading-snug">
                                 {{ mod.title }}
                             </h2>
 
@@ -313,19 +313,16 @@ onUnmounted(() => {
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-end gap-3 shrink-0 sm:flex-col sm:items-end">
-                        <span class="inline-flex items-center gap-1.5 text-[#355982] text-xs sm:text-sm font-bold">
-                            <span>{{ gameLoading ? 'Membuka...' : 'Mainkan Game' }}</span>
-                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
+                    <div class="flex items-center justify-end gap-2 shrink-0 sm:flex-col sm:items-end">
+                        <span class="px-4 py-2 rounded-lg bg-[#355982] hover:bg-[#25405f] text-white text-xs font-bold text-center transition">
+                            {{ gameLoading ? 'Membuka...' : 'Mainkan Game' }}
                         </span>
                         <button
                             v-if="isTutor"
                             type="button"
                             :disabled="gameLoading"
                             @click.stop="openGame(mod.slug, 'analytics')"
-                            class="px-3.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 hover:-translate-y-0.5 text-amber-900 text-xs font-bold text-center transition-all duration-150 cursor-pointer disabled:opacity-60"
+                            class="px-3.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold text-center transition cursor-pointer disabled:opacity-60"
                         >
                             Analitik Guru
                         </button>

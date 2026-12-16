@@ -140,7 +140,7 @@ const submitGuest = async () => {
                     <button
                         type="submit"
                         :disabled="loading"
-                        class="flex-1 py-3 rounded-xl bg-[#355982] hover:bg-[#25405f] hover:-translate-y-0.5 text-white text-sm font-bold border-b-4 border-[#1d324b] active:border-b-2 active:translate-y-0.5 transition-all duration-150 disabled:opacity-60 cursor-pointer"
+                        class="flex-1 py-3 rounded-xl bg-[#355982] hover:bg-[#25405f] text-white text-sm font-bold transition disabled:opacity-60 cursor-pointer"
                     >
                         {{ loading ? 'Memulai Sesi...' : currentSession ? 'Ganti ke Sesi Baru' : 'Mulai Belajar' }}
                     </button>
