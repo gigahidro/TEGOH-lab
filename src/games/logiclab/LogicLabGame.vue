@@ -146,10 +146,10 @@ const primaryCta = computed(() => {
 });
 
 const stageCards = computed(() => [
-    { id: 0, code: 'STAGE 1', title: 'Brankas Emas', tag: 'AND', icon: 'vault' },
-    { id: 1, code: 'STAGE 2', title: 'Lampu Taman', tag: 'NOT', icon: 'lamp' },
-    { id: 2, code: 'STAGE 3', title: 'Menara Alarm', tag: 'OR + AND', icon: 'alarm' },
-    { id: 3, code: 'STAGE 4', title: 'Lampu Tangga', tag: 'XOR', icon: 'stair' },
+    { id: 0, code: 'STAGE 1', title: 'Brankas Emas', tag: '2 Input • Kunci Ganda', icon: 'vault' },
+    { id: 1, code: 'STAGE 2', title: 'Lampu Taman', tag: '1 Input • Sensor Gelap', icon: 'lamp' },
+    { id: 2, code: 'STAGE 3', title: 'Menara Alarm', tag: '3 Input • 2 Gerbang', icon: 'alarm' },
+    { id: 3, code: 'STAGE 4', title: 'Lampu Tangga', tag: '2 Input • Saklar Beda', icon: 'stair' },
 ].map((card) => ({
     ...card,
     done: completedMissions.value.includes(card.id),
@@ -469,7 +469,7 @@ const openScreen = (screen, missionIdx = null) => {
                                 </div>
                                 <div>
                                     <div class="font-gamedisplay text-sm sm:text-base font-bold text-slate-900">{{ st.title }}</div>
-                                    <div class="text-[11px] font-bold text-slate-500">Chip: {{ st.tag }}</div>
+                                    <div class="text-[11px] font-bold text-slate-500">{{ st.tag }}</div>
                                 </div>
                             </button>
                         </div>
