@@ -23,10 +23,11 @@ const props = defineProps({
     initialScreen: { type: String, default: 'map' },
 });
 
-const emit = defineEmits(['back-hub']);
+const emit = defineEmits(['back-hub', 'screen-change']);
 
+const ALLOWED_SCREENS = ['map', 'materi', 'lab', 'missions', 'quiz', 'refleksi', 'survei', 'analytics'];
 // 'map' | 'materi' | 'lab' | 'missions' | 'quiz' | 'refleksi' | 'survei' | 'analytics'
-const activeScreen = ref(props.initialScreen || 'map');
+const activeScreen = ref(ALLOWED_SCREENS.includes(props.initialScreen) ? props.initialScreen : 'map');
 const missionInitialLevel = ref(0);
 const showRppModal = ref(false);
 const showRankModal = ref(false);
@@ -186,13 +187,31 @@ const handleQuizSubmitted = (payload) => {
     }
 };
 
+watch(
+    () => props.initialScreen,
+    (nextScreen) => {
+        const target = ALLOWED_SCREENS.includes(nextScreen) ? nextScreen : 'map';
+        if (target === 'analytics' && !isTutor.value) return;
+        showRppModal.value = false;
+        showRankModal.value = false;
+        showGuideModal.value = false;
+        if (activeScreen.value !== target) {
+            activeScreen.value = target;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+);
+
 const openScreen = (screen, missionIdx = null) => {
     unlockAudio();
     playSfx('click');
     if (missionIdx !== null) {
         missionInitialLevel.value = missionIdx;
     }
-    activeScreen.value = screen;
+    if (activeScreen.value !== screen) {
+        activeScreen.value = screen;
+        emit('screen-change', screen);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 </script>

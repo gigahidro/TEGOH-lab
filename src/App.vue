@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { api } from '@/api';
 import AuthModal from '@/components/AuthModal.vue';
 import LogicMascot from '@/games/logiclab/LogicMascot.vue';
@@ -23,6 +23,41 @@ const activeComponent = computed(() => {
 
 const isTutor = computed(() => ['TUTOR', 'ADMIN'].includes(session.value?.role));
 
+const parseHashRoute = () => {
+    const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+    if (!raw) return { slug: null, screen: 'map' };
+    const parts = raw.split('/').filter(Boolean);
+    return {
+        slug: parts[0] ? decodeURIComponent(parts[0]) : null,
+        screen: parts[1] ? decodeURIComponent(parts[1]) : 'map',
+    };
+};
+
+const buildRouteUrl = (slug, screen = 'map') => {
+    const base = `${window.location.pathname}${window.location.search}`;
+    if (!slug) return base;
+    return `${base}#/${encodeURIComponent(slug)}/${encodeURIComponent(screen || 'map')}`;
+};
+
+const syncBrowserHistory = (slug, screen = 'map', replace = false) => {
+    const nextState = { slug: slug || null, screen: slug ? (screen || 'map') : null };
+    const nextUrl = buildRouteUrl(nextState.slug, nextState.screen || 'map');
+    const cur = window.history.state;
+    if (!replace && cur && cur.slug === nextState.slug && cur.screen === nextState.screen) {
+        return;
+    }
+    if (replace) {
+        window.history.replaceState(nextState, '', nextUrl);
+    } else {
+        window.history.pushState(nextState, '', nextUrl);
+    }
+};
+
+const refreshCatalog = async () => {
+    const cat = await api.getCatalog();
+    catalog.value = cat.games || [];
+};
+
 const refreshSessionAndCatalog = async () => {
     loading.value = true;
     errorBanner.value = '';
@@ -31,18 +66,27 @@ const refreshSessionAndCatalog = async () => {
         const ssoError = params.get('sso_error');
         if (ssoError) {
             errorBanner.value = `SSO gagal: ${ssoError}. Silakan masuk secara manual.`;
-            window.history.replaceState({}, '', window.location.pathname);
+            window.history.replaceState({ slug: null, screen: null }, '', window.location.pathname);
         }
 
         const me = await api.getMe();
         session.value = me.session;
         tegoMainUrl.value = me.tegoh_main_url || 'https://tegoh.id';
 
-        const cat = await api.getCatalog();
-        catalog.value = cat.games || [];
+        await refreshCatalog();
 
         if (!session.value) {
             showAuthModal.value = true;
+            syncBrowserHistory(null, 'map', true);
+            return;
+        }
+
+        const initialRoute = parseHashRoute();
+        if (initialRoute.slug) {
+            await openGame(initialRoute.slug, initialRoute.screen, { pushHistory: false });
+            syncBrowserHistory(activeSlug.value, activeInitialScreen.value, true);
+        } else {
+            syncBrowserHistory(null, 'map', true);
         }
     } catch (err) {
         errorBanner.value = err.message || 'Gagal memuat TEGOH Lab.';
@@ -51,9 +95,14 @@ const refreshSessionAndCatalog = async () => {
     }
 };
 
-const openGame = async (slug, screen = 'map') => {
+const openGame = async (slug, screen = 'map', { pushHistory = true } = {}) => {
     if (!session.value) {
         showAuthModal.value = true;
+        return;
+    }
+    if (activeSlug.value === slug && activePayload.value) {
+        activeInitialScreen.value = screen;
+        if (pushHistory) syncBrowserHistory(slug, screen);
         return;
     }
     gameLoading.value = true;
@@ -63,27 +112,67 @@ const openGame = async (slug, screen = 'map') => {
         activePayload.value = data;
         activeInitialScreen.value = screen;
         activeSlug.value = slug;
+        if (pushHistory) syncBrowserHistory(slug, screen);
     } catch (err) {
         errorBanner.value = err.message || 'Gagal membuka modul game.';
+        if (!pushHistory) syncBrowserHistory(null, 'map', true);
     } finally {
         gameLoading.value = false;
     }
+};
+
+const handleScreenChange = (screen) => {
+    activeInitialScreen.value = screen;
+    if (activeSlug.value) {
+        syncBrowserHistory(activeSlug.value, screen);
+    }
+};
+
+const closeGameToHub = async ({ pushHistory = true } = {}) => {
+    activeSlug.value = null;
+    activePayload.value = null;
+    activeInitialScreen.value = 'map';
+    if (pushHistory) syncBrowserHistory(null, 'map');
+    try {
+        await refreshCatalog();
+    } catch (_) {}
+};
+
+const handlePopState = async (event) => {
+    const target = event.state && 'slug' in event.state ? event.state : parseHashRoute();
+    if (!target?.slug) {
+        await closeGameToHub({ pushHistory: false });
+        return;
+    }
+    if (target.slug === activeSlug.value && activePayload.value) {
+        activeInitialScreen.value = target.screen || 'map';
+        return;
+    }
+    await openGame(target.slug, target.screen || 'map', { pushHistory: false });
 };
 
 const handleAuthenticated = async (newSession) => {
     session.value = newSession;
     activeSlug.value = null;
     activePayload.value = null;
+    activeInitialScreen.value = 'map';
     showAuthModal.value = false;
-    const cat = await api.getCatalog();
-    catalog.value = cat.games || [];
+    syncBrowserHistory(null, 'map', true);
+    await refreshCatalog();
 };
 
 const openSwitchSession = () => {
     showAuthModal.value = true;
 };
 
-onMounted(refreshSessionAndCatalog);
+onMounted(() => {
+    window.addEventListener('popstate', handlePopState);
+    refreshSessionAndCatalog();
+});
+
+onUnmounted(() => {
+    window.removeEventListener('popstate', handlePopState);
+});
 </script>
 
 <template>
@@ -102,7 +191,8 @@ onMounted(refreshSessionAndCatalog);
         :initial-survey="activePayload.survey"
         :session="session"
         :initial-screen="activeInitialScreen"
-        @back-hub="activeSlug = null; activePayload = null; refreshSessionAndCatalog()"
+        @screen-change="handleScreenChange"
+        @back-hub="closeGameToHub()"
     />
 
     <div v-else class="min-h-dvh bg-[#F8FAFC] text-slate-800 flex flex-col">
