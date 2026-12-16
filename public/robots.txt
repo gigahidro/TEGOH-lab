@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /sso
+
+Sitemap: https://lab.tegoh.id/sitemap.xml
