@@ -151,6 +151,30 @@ test('health, catalog, guest login, progress, quiz grading, reflection, survey, 
         assert.equal(analytics.json.summary.surveys_count, 1);
         assert.equal(analytics.json.summary.avg_survey_score, 4.8);
         assert.equal(analytics.json.question_analytics.length, 12);
+
+        // 8. Cross-subdomain logout clears cookie and guards redirect host
+        const meBeforeLogout = await reqJson(baseUrl, '/api/me', {
+            headers: { Cookie: tutorCookie },
+        });
+        assert.equal(meBeforeLogout.json.authenticated, true);
+
+        const safeReturn = `${config.tegohMainUrl.replace(/\/$/, '')}/`;
+        const logoutRedirect = await reqJson(
+            baseUrl,
+            `/logout?next=${encodeURIComponent(safeReturn)}`,
+            { headers: { Cookie: tutorCookie } }
+        );
+        assert.equal(logoutRedirect.status, 302);
+        assert.equal(logoutRedirect.headers.get('location'), safeReturn);
+        assert.match(logoutRedirect.setCookie || '', /lab_session=;/);
+
+        const unsafeLogout = await reqJson(
+            baseUrl,
+            '/logout?next=https://evil.example.com/phish',
+            { headers: { Cookie: tutorCookie } }
+        );
+        assert.equal(unsafeLogout.status, 302);
+        assert.equal(unsafeLogout.headers.get('location'), config.tegohMainUrl || 'https://tegoh.id');
     } finally {
         server.close();
     }

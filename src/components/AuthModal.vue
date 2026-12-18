@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { api } from '@/api';
 
-const emit = defineEmits(['authenticated', 'close']);
+const emit = defineEmits(['authenticated', 'logged-out', 'close']);
 
 const props = defineProps({
     closable: {
@@ -24,6 +24,7 @@ const className = ref('');
 const isTutorMode = ref(false);
 const tutorCode = ref('');
 const loading = ref(false);
+const loggingOut = ref(false);
 const errorMsg = ref('');
 
 const handleKeydown = (e) => {
@@ -49,6 +50,24 @@ const submitGuest = async () => {
         errorMsg.value = err.message || 'Gagal memulai sesi.';
     } finally {
         loading.value = false;
+    }
+};
+
+const logoutSession = async () => {
+    if (loggingOut.value || loading.value) return;
+    errorMsg.value = '';
+    loggingOut.value = true;
+    try {
+        await api.logout();
+        alias.value = '';
+        className.value = '';
+        isTutorMode.value = false;
+        tutorCode.value = '';
+        emit('logged-out');
+    } catch (err) {
+        errorMsg.value = err.message || 'Gagal keluar dari sesi.';
+    } finally {
+        loggingOut.value = false;
     }
 };
 </script>
@@ -138,8 +157,17 @@ const submitGuest = async () => {
                         Batal
                     </button>
                     <button
+                        v-if="currentSession"
+                        type="button"
+                        :disabled="loggingOut || loading"
+                        @click="logoutSession"
+                        class="px-4 py-3 rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold transition disabled:opacity-60 cursor-pointer"
+                    >
+                        {{ loggingOut ? 'Keluar...' : 'Keluar Sesi' }}
+                    </button>
+                    <button
                         type="submit"
-                        :disabled="loading"
+                        :disabled="loading || loggingOut"
                         class="flex-1 py-3 rounded-xl bg-[#355982] hover:bg-[#25405f] text-white text-sm font-bold transition disabled:opacity-60 cursor-pointer"
                     >
                         {{ loading ? 'Memulai Sesi...' : currentSession ? 'Ganti ke Sesi Baru' : 'Mulai Belajar' }}

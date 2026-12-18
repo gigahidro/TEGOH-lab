@@ -4,8 +4,25 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { config } from './config.js';
 import { getDb } from './db.js';
-import { attachSessionMiddleware, setSessionCookie, upsertSsoSession, verifySsoToken } from './auth.js';
+import { attachSessionMiddleware, clearSessionCookie, setSessionCookie, upsertSsoSession, verifySsoToken } from './auth.js';
 import { createApiRouter } from './routes.js';
+
+function resolveSafeReturnUrl(rawNext) {
+    const fallback = config.tegohMainUrl || 'https://tegoh.id';
+    if (!rawNext || typeof rawNext !== 'string') return fallback;
+    try {
+        const target = new URL(rawNext);
+        if (!['http:', 'https:'].includes(target.protocol)) return fallback;
+        const allowedBase = new URL(fallback).hostname.replace(/^(www|murid|tentor)\./i, '').toLowerCase();
+        const host = target.hostname.toLowerCase();
+        if (host === allowedBase || host.endsWith(`.${allowedBase}`) || host === 'localhost' || host === '127.0.0.1') {
+            return target.toString();
+        }
+    } catch {
+        return fallback;
+    }
+    return fallback;
+}
 
 export function createApp(db = getDb()) {
     const app = express();
@@ -29,6 +46,12 @@ export function createApp(db = getDb()) {
         const session = upsertSsoSession(db, verified.payload);
         setSessionCookie(res, session.id);
         return res.redirect(nextPath);
+    });
+
+    // Endpoint logout lintas subdomain dari web utama TEGOH2: https://lab.tegoh.id/logout?next=...
+    app.get('/logout', (req, res) => {
+        clearSessionCookie(res);
+        return res.redirect(resolveSafeReturnUrl(req.query?.next));
     });
 
     app.use('/api', createApiRouter(db));

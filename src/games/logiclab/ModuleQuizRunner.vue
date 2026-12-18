@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onUnmounted } from 'vue';
 import { api } from '@/api';
 import GateIcon from '@/games/logiclab/GateIcon.vue';
 import LogicMascot from '@/games/logiclab/LogicMascot.vue';
@@ -48,9 +48,23 @@ const submitError = ref('');
 const resultData = ref(null);
 const showReviewList = ref(false);
 const bossMood = ref('idle'); // 'idle' | 'hit' | 'dizzy'
+const bossHpPercent = ref(100);
+const isAttacking = ref(false);
+const attackBeamActive = ref(false);
+const damagePopup = ref(null);
 const showConfetti = ref(false);
 const energyBurst = ref(false);
 const slideDir = ref('next');
+let attackTimers = [];
+
+const clearAttackTimers = () => {
+    attackTimers.forEach((id) => clearTimeout(id));
+    attackTimers = [];
+};
+
+onUnmounted(() => {
+    clearAttackTimers();
+});
 
 const currentQuestions = computed(() => props.questionsByType?.[activeType.value] || []);
 const currentQuestion = computed(() => currentQuestions.value[currentIndex.value] || null);
@@ -96,14 +110,9 @@ const rankBadge = computed(() => {
     return { rank: 'RANK B', title: 'AYO COBA LAGI!', cls: 'bg-amber-400 text-slate-900 border-amber-600' };
 });
 
-const triggerBossHit = () => {
-    bossMood.value = 'hit';
-    setTimeout(() => {
-        if (bossMood.value === 'hit') bossMood.value = 'idle';
-    }, 450);
-};
-
 const selectAssessmentType = (key) => {
+    if (isAttacking.value || isSubmitting.value) return;
+    clearAttackTimers();
     emit('play-tone', 'click');
     activeType.value = key;
     currentIndex.value = 0;
@@ -112,6 +121,10 @@ const selectAssessmentType = (key) => {
     submitError.value = '';
     showReviewList.value = false;
     bossMood.value = 'idle';
+    bossHpPercent.value = 100;
+    isAttacking.value = false;
+    attackBeamActive.value = false;
+    damagePopup.value = null;
     showConfetti.value = false;
 };
 
@@ -158,6 +171,7 @@ const nextQuestion = () => {
 };
 
 const submitAssessment = async () => {
+    if (isSubmitting.value || isAttacking.value) return;
     submitError.value = '';
     isSubmitting.value = true;
     try {
@@ -165,30 +179,68 @@ const submitAssessment = async () => {
             assessment_type: activeType.value,
             answers: answers.value,
         });
-        resultData.value = data;
-        showReviewList.value = false;
+        isSubmitting.value = false;
+
+        const scorePct = Math.round(Number(data?.attempt?.percentage || 0));
+        const remainingHp = Math.max(0, 100 - scorePct);
         const passed = Boolean(data?.attempt?.is_passed);
-        if (Number(data?.attempt?.percentage || 0) > 0) {
-            triggerBossHit();
+        const reduceMotion = typeof window !== 'undefined'
+            && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+        const finalizeResult = () => {
+            isAttacking.value = false;
+            attackBeamActive.value = false;
+            damagePopup.value = null;
+            resultData.value = data;
+            showReviewList.value = false;
+            bossMood.value = passed ? 'dizzy' : 'idle';
+            if (passed) {
+                showConfetti.value = true;
+                const confettiTimer = setTimeout(() => {
+                    showConfetti.value = false;
+                }, 2500);
+                attackTimers.push(confettiTimer);
+            }
+            emit('play-tone', passed ? 'win' : 'wrong');
+            emit('submitted', data);
+        };
+
+        if (reduceMotion) {
+            bossHpPercent.value = remainingHp;
+            finalizeResult();
+            return;
         }
-        bossMood.value = passed ? 'dizzy' : 'idle';
-        if (passed) {
-            showConfetti.value = true;
-            setTimeout(() => {
-                showConfetti.value = false;
-            }, 2500);
-        }
-        emit('play-tone', passed ? 'win' : 'wrong');
-        emit('submitted', data);
+
+        clearAttackTimers();
+        isAttacking.value = true;
+        attackBeamActive.value = true;
+        emit('play-tone', 'hit');
+
+        attackTimers.push(setTimeout(() => {
+            bossMood.value = scorePct > 0 ? 'hit' : 'idle';
+            bossHpPercent.value = remainingHp;
+            damagePopup.value = {
+                text: scorePct > 0 ? `-${scorePct} HP!` : 'MELESET! 0 HP',
+                critical: passed,
+                zero: scorePct === 0,
+            };
+        }, 220));
+
+        attackTimers.push(setTimeout(() => {
+            bossMood.value = passed ? 'dizzy' : 'idle';
+        }, 820));
+
+        attackTimers.push(setTimeout(finalizeResult, 1300));
     } catch (error) {
         submitError.value = error.message || 'Gagal mengirim jawaban. Coba lagi.';
         emit('play-tone', 'wrong');
-    } finally {
         isSubmitting.value = false;
+        isAttacking.value = false;
     }
 };
 
 const restartAssessment = () => {
+    clearAttackTimers();
     emit('play-tone', 'click');
     currentIndex.value = 0;
     answers.value = {};
@@ -196,6 +248,10 @@ const restartAssessment = () => {
     submitError.value = '';
     showReviewList.value = false;
     bossMood.value = 'idle';
+    bossHpPercent.value = 100;
+    isAttacking.value = false;
+    attackBeamActive.value = false;
+    damagePopup.value = null;
     showConfetti.value = false;
 };
 </script>
@@ -327,23 +383,57 @@ const restartAssessment = () => {
         <!-- Active Playful Boss Arena -->
         <div v-else-if="currentQuestion" class="rounded-3xl bg-white border-2 border-sky-200 shadow-[0_6px_0_0_#BAE6FD] p-4 sm:p-6 space-y-4">
             <!-- Prof. Konslet Boss Bar + Attack Energy Charge -->
-            <div class="rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border-2 border-rose-200 p-3.5 flex items-center gap-3.5">
-                <div class="w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0">
-                    <LogicMascot variant="boss" :mood="bossMood" size-class="w-14 h-14" />
+            <div
+                :class="[
+                    'relative overflow-hidden rounded-2xl border-2 p-3.5 flex items-center gap-3.5 transition-all duration-200',
+                    bossMood === 'hit'
+                        ? 'bg-rose-100 border-rose-400 ring-4 ring-rose-300/60 arena-flash'
+                        : 'bg-gradient-to-r from-rose-50 to-amber-50 border-rose-200'
+                ]"
+            >
+                <!-- Animated Attack Beam Sweeping Toward Boss -->
+                <div
+                    v-if="attackBeamActive"
+                    class="pointer-events-none absolute inset-y-0 left-0 right-0 z-10 overflow-hidden"
+                    aria-hidden="true"
+                >
+                    <div class="attack-beam h-full w-28 bg-gradient-to-r from-transparent via-sky-400/55 to-amber-300/75 blur-[1px]"></div>
                 </div>
-                <div class="flex-1 min-w-0 space-y-2">
+
+                <div class="relative w-16 h-16 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center shrink-0 z-20">
+                    <LogicMascot variant="boss" :mood="bossMood" size-class="w-14 h-14" />
+                    <span
+                        v-if="damagePopup"
+                        :class="[
+                            'damage-float pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full border-2 text-[11px] font-black shadow-md z-30',
+                            damagePopup.zero
+                                ? 'bg-slate-100 border-slate-400 text-slate-700'
+                                : damagePopup.critical
+                                    ? 'bg-amber-300 border-rose-600 text-rose-900'
+                                    : 'bg-rose-500 border-rose-800 text-white'
+                        ]"
+                    >
+                        {{ damagePopup.text }}
+                    </span>
+                </div>
+                <div class="relative z-20 flex-1 min-w-0 space-y-2">
                     <div class="space-y-1">
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-gamedisplay font-bold text-rose-700 tracking-wide">PROF. KONSLET</span>
-                            <span class="font-gamemono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">HP 100%</span>
+                            <span class="font-gamemono px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">HP {{ bossHpPercent }}%</span>
                         </div>
                         <div class="w-full h-2.5 bg-white border border-rose-200 rounded-full overflow-hidden p-0.5">
-                            <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-400 w-full"></div>
+                            <div
+                                class="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-700 ease-out"
+                                :style="{ width: `${bossHpPercent}%` }"
+                            ></div>
                         </div>
                     </div>
                     <div class="relative space-y-1">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-extrabold text-sky-800">Energi Seranganmu (Siap di Soal Akhir)</span>
+                            <span class="font-extrabold text-sky-800">
+                                {{ isAttacking ? 'Melepaskan Serangan Logika!' : 'Energi Seranganmu (Siap di Soal Akhir)' }}
+                            </span>
                             <div class="flex items-center gap-1.5">
                                 <span v-if="energyBurst" class="energy-float text-[10px] font-black text-emerald-700 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-full">
                                     +ENERGI!
@@ -507,11 +597,11 @@ const restartAssessment = () => {
                     <button
                         v-else
                         type="button"
-                        :disabled="isSubmitting"
+                        :disabled="isSubmitting || isAttacking"
                         @click="submitAssessment"
                         class="font-gamedisplay px-5 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 border-2 border-rose-700 border-b-4 active:border-b-2 active:translate-y-0.5 text-white text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer transition min-h-[44px]"
                     >
-                        {{ isSubmitting ? 'Menilai...' : 'SERANG BOSS!' }}
+                        {{ isAttacking ? 'Menyerang Boss...' : isSubmitting ? 'Menilai...' : 'SERANG BOSS!' }}
                     </button>
                 </div>
             </div>
@@ -595,13 +685,66 @@ const restartAssessment = () => {
     }
 }
 
+.attack-beam {
+    animation: attackBeamSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes attackBeamSweep {
+    0% {
+        transform: translateX(340%);
+        opacity: 0.2;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-40%);
+        opacity: 0;
+    }
+}
+
+.damage-float {
+    animation: damageFloat 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes damageFloat {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 8px) scale(0.75);
+    }
+    25% {
+        opacity: 1;
+        transform: translate(-50%, -4px) scale(1.12);
+    }
+    80% {
+        opacity: 1;
+        transform: translate(-50%, -10px) scale(1);
+    }
+    100% {
+        opacity: 0.9;
+        transform: translate(-50%, -12px) scale(0.98);
+    }
+}
+
+.arena-flash {
+    animation: arenaFlash 0.35s ease-out;
+}
+
+@keyframes arenaFlash {
+    0% { filter: brightness(1.12); }
+    100% { filter: brightness(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .q-next-enter-active,
     .q-next-leave-active,
     .q-prev-enter-active,
     .q-prev-leave-active,
     .energy-float,
-    .result-pop {
+    .result-pop,
+    .attack-beam,
+    .damage-float,
+    .arena-flash {
         animation: none;
         transition: opacity 0.1s linear;
     }

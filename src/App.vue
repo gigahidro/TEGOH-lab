@@ -188,6 +188,25 @@ const openSwitchSession = () => {
     showAuthModal.value = true;
 };
 
+const handleLoggedOut = async () => {
+    session.value = null;
+    activeSlug.value = null;
+    activePayload.value = null;
+    activeInitialScreen.value = 'map';
+    showAuthModal.value = true;
+    syncBrowserHistory(null, 'map', true);
+    try {
+        await refreshCatalog();
+    } catch (_) {}
+};
+
+const logoutFromHub = async () => {
+    try {
+        await api.logout();
+    } catch (_) {}
+    await handleLoggedOut();
+};
+
 onMounted(() => {
     window.addEventListener('popstate', handlePopState);
     refreshSessionAndCatalog();
@@ -248,6 +267,14 @@ onUnmounted(() => {
                         class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer shadow-2xs"
                     >
                         Ganti Sesi
+                    </button>
+                    <button
+                        v-if="session"
+                        type="button"
+                        @click="logoutFromHub"
+                        class="hidden sm:inline-flex px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition cursor-pointer shadow-2xs"
+                    >
+                        Keluar
                     </button>
                     <button
                         v-else
@@ -361,6 +388,7 @@ onUnmounted(() => {
         :current-session="session"
         :tegoh-main-url="tegoMainUrl"
         @authenticated="handleAuthenticated"
+        @logged-out="handleLoggedOut"
         @close="showAuthModal = false"
     />
 </template>
