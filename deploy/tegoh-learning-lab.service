@@ -5,9 +5,9 @@ After=network.target
 [Service]
 Type=simple
 User=www-data
-WorkingDirectory=/var/www/tegoh-learning-lab
+WorkingDirectory=/path/to/tegoh-learning-lab
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node /var/www/tegoh-learning-lab/server/index.js
+ExecStart=/usr/bin/node /path/to/tegoh-learning-lab/server/index.js
 Restart=always
 RestartSec=5
 

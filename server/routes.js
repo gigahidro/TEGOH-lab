@@ -114,7 +114,7 @@ export function createApiRouter(db) {
 
         let role = 'STUDENT';
         if (tutorCode) {
-            if (tutorCode !== config.demoTutorCode) {
+            if (!config.demoTutorCode || tutorCode !== config.demoTutorCode) {
                 return res.status(403).json({
                     success: false,
                     message: 'Kode akses mode Guru/Penguji tidak sesuai.',

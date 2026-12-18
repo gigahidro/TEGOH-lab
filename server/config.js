@@ -15,6 +15,6 @@ export const config = {
     dbPath: path.resolve(rootDir, process.env.DB_PATH || './data/learning_lab.db'),
     ssoSecret: process.env.LEARNING_LAB_SSO_SECRET || 'dev-shared-sso-secret-change-in-production',
     cookieSecret: process.env.SESSION_COOKIE_SECRET || 'dev-cookie-secret-change-in-production',
-    demoTutorCode: process.env.DEMO_TUTOR_CODE || 'GURU-TP-2026',
+    demoTutorCode: process.env.DEMO_TUTOR_CODE || '',
     tegohMainUrl: process.env.TEGOH_MAIN_URL || 'https://tegoh.id',
 };

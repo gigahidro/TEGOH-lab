@@ -24,15 +24,15 @@ npm run dev:client
 npm test
 ```
 
-## Deployment ke `lab.tegoh.id` (VPS 4 Hostinger)
+## Deployment ke `lab.tegoh.id`
 
 1. **DNS Record** di panel domain `tegoh.id`:
-   - Type: `A`, Name: `lab`, Content: `187.53.138.34`
-2. **Clone & Build** di server (`/var/www/tegoh-learning-lab`):
+   - Type: `A`, Name: `lab`, Content: `<IP-SERVER-PRODUKSI>`
+2. **Clone & Build** di server (`/path/to/tegoh-learning-lab`):
    ```bash
    npm install
    cp .env.example .env
-   # Isi LEARNING_LAB_SSO_SECRET (sama dengan .env di /var/www/TEGOH2) dan SESSION_COOKIE_SECRET acak
+   # Isi LEARNING_LAB_SSO_SECRET (sama dengan .env portal utama), SESSION_COOKIE_SECRET acak, dan DEMO_TUTOR_CODE
    npm run build
    ```
 3. **Systemd & Nginx:**
